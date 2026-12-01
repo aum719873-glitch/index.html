@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ตัวช่วยประกอบหุ่นตัวละคร</title>
+<style>
+:root{--ink:#2b2d4f;--ink2:#6d6f93;--sky:#5b57e8;--panel:#eceaf3;--line:#d3d1e2}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+body{font-family:"Prompt","Noto Sans Thai",system-ui,sans-serif;background:#f7f6fb;color:var(--ink);padding:14px 14px 40px}
+.wrap{max-width:460px;margin:auto}
+h1{font-size:20px;margin-bottom:6px}
+.hint{font-size:13px;color:var(--ink2);line-height:1.6;margin:6px 0}
+.row2{display:flex;gap:8px;margin:10px 0}
+.btn{font:inherit;font-weight:500;font-size:14px;border:0;border-radius:12px;padding:10px 14px;background:var(--sky);color:#fff;cursor:pointer;text-align:center}
+.btn.ghost{background:var(--panel);color:var(--ink)}
+.btn.big{width:100%;margin-top:14px;padding:14px;font-size:16px}
+#stage{position:relative;width:100%;aspect-ratio:4/5;margin:6px auto;border-radius:16px;border:2px solid var(--line);background:repeating-conic-gradient(#fff 0 25%,#e8e7f0 0 50%) 0 0/20px 20px}
+#ov{position:absolute;inset:0;pointer-events:none;z-index:50}
+.seg{display:flex;background:var(--panel);border-radius:14px;padding:4px;margin:10px 0}
+.seg button{flex:1;border:0;background:none;font:inherit;font-weight:500;padding:9px;border-radius:11px;color:var(--ink2)}
+.seg button.on{background:var(--ink);color:#fff}
+.card{display:flex;align-items:center;gap:10px;background:#fff;border:2px solid transparent;border-radius:14px;padding:6px 8px;margin-bottom:6px}
+.card.on{border-color:var(--sky)}
+.card img{width:38px;height:38px;object-fit:contain;background:var(--panel);border-radius:8px}
+.card b{flex:1;font-size:13px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card span button{border:0;background:var(--panel);border-radius:8px;width:30px;height:30px;margin-left:3px;color:var(--ink)}
+.ctl{background:#fff;border-radius:16px;padding:12px;margin-top:10px;font-size:13px}
+.ctl label{display:block;margin:10px 0 4px;font-weight:500}
+.ctl input[type=range],.ctl select{width:100%}
+.ctl select{font:inherit;padding:8px;border-radius:10px;border:1px solid var(--line)}
+.pv{display:flex;gap:6px;flex-wrap:wrap}
+.pv button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 10px;font:inherit;font-size:13px}
+.pv button.on{background:var(--ink);color:#fff}
+#msg{font-size:13px;color:var(--ink2);margin-top:8px;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>ตัวช่วยประกอบหุ่นตัวละคร</h1>
+  <p class="hint">เลือกไฟล์ PNG ชิ้นส่วนทั้งหมด ถ้าเซฟทุกชิ้นด้วยขนาดผืนผ้าใบเท่ากัน ชิ้นจะอยู่ตำแหน่งเดิมเอง ชิ้นที่เลือกก่อนจะอยู่หลังสุด ปรับลำดับทีหลังได้</p>
+  <div class="row2">
+    <label class="btn" for="file">เลือกไฟล์ชิ้นส่วน</label>
+    <input id="file" type="file" accept="image/*" multiple hidden>
+    <button class="btn ghost" id="demo">ลองตัวอย่าง</button>
+  </div>
+  <div id="stage"><div id="ov"></div></div>
+  <div class="seg"><button id="mEdit" class="on">แก้ไข</button><button id="mTest">ทดลองขยับ</button></div>
+  <div id="panel"></div>
+  <button class="btn big" id="exp">ดาวน์โหลดตัวละครพร้อมใช้ (.html)</button>
+  <div id="msg"></div>
+</div>
+
+<script>
+/* ===== เอนจินขยับหุ่น (ใช้ทั้งในเครื่องมือและไฟล์ที่ส่งออก) ===== */
+function createRig(stage,cfg,opt){
+ opt=opt||{};var parts=cfg.parts,lines=cfg.lines||['สวัสดี!'],els=[],wr=[],fit=1,S=[],T=[],bt;
+ if(getComputedStyle(stage).position==='static')stage.style.position='relative';
+ stage.style.overflow='hidden';stage.style.touchAction='none';
+ var rig=document.createElement('div');rig.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%;transform-origin:50% 100%';
+ var bub=document.createElement('div');bub.style.cssText='position:absolute;left:50%;top:5%;transform:translate(-50%,6px);background:#fff;color:#2b2d4f;font:500 14px sans-serif;padding:6px 12px;border-radius:14px;opacity:0;transition:.25s;pointer-events:none;white-space:nowrap;z-index:99';
+ stage.appendChild(rig);stage.appendChild(bub);
+ var g={x:0,y:0,vx:0,vy:0,r:0,drag:false,px:0,py:0,pt:0,mv:0};
+ function idx(id){for(var i=0;i<parts.length;i++)if(id&&parts[i].id===id)return i;return -1}
+ function build(){rig.innerHTML='';els=[];wr=[];S=[];T=[];
+  parts.forEach(function(p){var w=document.createElement('div');w.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none';
+   var im=new Image();im.src=p.src;im.draggable=false;im.style.cssText='position:absolute;max-width:none;user-select:none';
+   w.appendChild(im);rig.appendChild(w);wr.push(w);els.push(im);S.push({a:0,v:0})});layout()}
+ function layout(){var sw=stage.clientWidth,sh=stage.clientHeight,mw=1,mh=1;
+  parts.forEach(function(p){mw=Math.max(mw,p.w);mh=Math.max(mh,p.h)});fit=Math.min(sw/mw,sh/mh);
+  parts.forEach(function(p,i){var e=els[i];if(!e)return;
+   e.style.left=p.ox*fit+'px';e.style.top=p.oy*fit+'px';e.style.width=p.w*fit*p.s+'px';e.style.height=p.h*fit*p.s+'px';
+   e.style.transformOrigin=p.px+'% '+p.py+'%';wr[i].style.zIndex=i;
+   var l=idx(p.follow);if(l>=0){var q=parts[l];wr[i].style.transformOrigin=(q.ox*fit+q.w*fit*q.s*q.px/100)+'px '+(q.oy*fit+q.h*fit*q.s*q.py/100)+'px'}
+   else wr[i].style.transformOrigin='0 0'})}
+ var last=performance.now(),t0=last;
+ function frame(n){requestAnimationFrame(frame);var dt=Math.min(.033,(n-last)/1000);last=n;var t=(n-t0)/1000;
+  if(opt.still&&opt.still()){rig.style.transform='';wr.forEach(function(w){w.style.transform=''});els.forEach(function(e){e.style.transform=''});return}
+  if(g.drag){g.vx*=1-Math.min(1,8*dt);g.vy*=1-Math.min(1,8*dt)}
+  else{g.vx+=(-110*g.x-12*g.vx)*dt;g.vy+=(-110*g.y-12*g.vy)*dt;g.x+=g.vx*dt;g.y+=g.vy*dt}
+  g.r+=(Math.max(-14,Math.min(14,g.vx*.025))-g.r)*Math.min(1,10*dt);
+  var sy=Math.max(.86,Math.min(1.14,1-g.vy*.0003));
+  rig.style.transform='translate('+g.x+'px,'+g.y+'px) rotate('+g.r+'deg) scale('+(2-sy)+','+sy+')';
+  [0,1].forEach(function(pass){parts.forEach(function(p,i){
+   var isF=idx(p.follow)>=0;if((pass===0)===isF)return;
+   var s=S[i],a=p.amp/50,rot=0,ty=0,sx=1,sY=1;
+   if(p.motion==='breathe')sY=1+.02*a*Math.sin(t*2.2);
+   else if(p.motion==='bob')ty=Math.sin(t*2+i)*4*a;
+   else if(p.motion==='swing'){s.v+=(-g.vx*.5*a-g.vy*.15*a-70*s.a-7*s.v)*dt;s.a+=s.v*dt;rot=s.a+Math.sin(t*1.5+i)*2*a}
+   else if(p.motion==='blink')sY=((t+i*.37)%3.6)>3.48?.1:1;
+   var ts='translateY('+ty+'px) rotate('+rot+'deg) scale('+sx+','+sY+')';
+   els[i].style.transform=ts;T[i]=ts;wr[i].style.transform=isF?T[idx(p.follow)]:''})})}
+ function say(x){bub.textContent=x;bub.style.opacity=1;bub.style.transform='translate(-50%,0)';clearTimeout(bt);
+  bt=setTimeout(function(){bub.style.opacity=0;bub.style.transform='translate(-50%,6px)'},1400)}
+ function tap(){g.vy=-560;S.forEach(function(s){s.v+=(Math.random()-.5)*160});say(lines[Math.floor(Math.random()*lines.length)])}
+ stage.addEventListener('pointerdown',function(e){if(opt.on&&!opt.on())return;g.drag=true;g.px=e.clientX;g.py=e.clientY;g.pt=performance.now();g.mv=0;try{stage.setPointerCapture(e.pointerId)}catch(_){}});
+ stage.addEventListener('pointermove',function(e){if(!g.drag)return;var n=performance.now(),d=Math.max(.008,(n-g.pt)/1000),dx=e.clientX-g.px,dy=e.clientY-g.py;
+  g.x+=dx;g.y+=dy;g.vx=g.vx*.5+dx/d*.5;g.vy=g.vy*.5+dy/d*.5;g.mv+=Math.abs(dx)+Math.abs(dy);g.px=e.clientX;g.py=e.clientY;g.pt=n});
+ stage.addEventListener('pointerup',function(){if(!g.drag)return;g.drag=false;if(g.mv<8)tap()});
+ stage.addEventListener('pointercancel',function(){g.drag=false});
+ window.addEventListener('resize',layout);build();requestAnimationFrame(frame);
+ return{build:build,layout:layout,fit:function(){return fit}};
+}
+
+/* ===== ตัวเครื่องมือ ===== */
+var $=function(i){return document.getElementById(i)};
+var LINES=['สวัสดี!','เล่นด้วยกันไหม','จั๊กจี้!','พร้อมแล้ว'];
+var parts=[],sel=null,mode='edit',pivotMode=false,uid=0,ed=null;
+var stage=$('stage'),O=$('ov'),P=$('panel'),MSG=$('msg');
+var rig=createRig(stage,{parts:parts,lines:LINES},{on:function(){return mode==='test'},still:function(){return mode==='edit'}});
+var cur=function(){return parts.filter(function(p){return p.id===sel})[0]};
+var esc=function(s){return String(s).replace(/[&<>"]/g,'')};
+var clamp=function(v){return Math.max(0,Math.min(100,v))};
+
+function add(o){o.id='p'+(++uid);o.ox=o.ox||0;o.oy=o.oy||0;o.s=o.s||1;if(o.px==null)o.px=50;if(o.py==null)o.py=50;
+  o.motion=o.motion||'none';if(o.amp==null)o.amp=50;o.follow=o.follow||'';parts.push(o);sel=o.id}
+function refresh(){rig.build();panel();ov()}
+
+function ov(){var p=cur();O.innerHTML='';if(!p||mode!=='edit')return;var f=rig.fit();
+  var l=p.ox*f,t=p.oy*f,w=p.w*f*p.s,h=p.h*f*p.s;
+  O.innerHTML='<div style="position:absolute;left:'+l+'px;top:'+t+'px;width:'+w+'px;height:'+h+'px;border:1.5px dashed #5b57e8"></div>'+
+  '<div style="position:absolute;left:'+(l+w*p.px/100-9)+'px;top:'+(t+h*p.py/100-9)+'px;width:18px;height:18px;border:2px solid #e0405a;border-radius:50%;background:rgba(255,255,255,.6)"></div>'}
+
+function panel(){
+  if(mode==='test'){P.innerHTML='<p class="hint">แตะตัวละครให้กระโดดและพูด ลากเพื่อดูส่วนที่แกว่งตามแรง กลับไปแก้ไขเมื่ออยากปรับค่า</p>';return}
+  var h=parts.length?'':'<p class="hint">ยังไม่มีชิ้นส่วน เลือกไฟล์ PNG หรือกด ลองตัวอย่าง</p>';
+  parts.forEach(function(p,i){h+='<div class="card'+(p.id===sel?' on':'')+'" data-id="'+p.id+'"><img src="'+p.src+'"><b>'+esc(p.name)+'</b><span><button data-up="'+i+'">▲</button><button data-dn="'+i+'">▼</button><button data-del="'+i+'">✕</button></span></div>'});
+  var p=cur();
+  if(p){
+    var opts=[['none','ไม่ขยับ'],['breathe','หายใจ (ยืดหดตัว)'],['swing','แกว่งตามแรง (ผม แขน)'],['bob','ลอยขึ้นลง'],['blink','กะพริบ']].map(function(m){return '<option value="'+m[0]+'"'+(p.motion===m[0]?' selected':'')+'>'+m[1]+'</option>'}).join('');
+    var fo='<option value="">ไม่ตามชิ้นไหน</option>'+parts.filter(function(q){return q.id!==p.id}).map(function(q){return '<option value="'+q.id+'"'+(p.follow===q.id?' selected':'')+'>'+esc(q.name)+'</option>'}).join('');
+    h+='<div class="ctl"><b>ชิ้นที่เลือก: '+esc(p.name)+'</b><p class="hint">ลากบนภาพเพื่อย้ายชิ้นนี้</p>'+
+    '<label>ขนาด '+Math.round(p.s*100)+'%</label><input type="range" min="30" max="200" value="'+Math.round(p.s*100)+'" data-k="s">'+
+    '<label>จุดหมุน (วงกลมแดงบนภาพ)</label><div class="pv"><button data-piv class="'+(pivotMode?'on':'')+'">'+(pivotMode?'แตะบนภาพเพื่อวางจุด':'ตั้งจุดหมุนด้วยการแตะ')+'</button><button data-pre="5">บน</button><button data-pre="50">กลาง</button><button data-pre="95">ล่าง</button></div>'+
+    '<label>การขยับ</label><select data-k="motion">'+opts+'</select>'+
+    '<label>ความแรง '+p.amp+'</label><input type="range" min="0" max="100" value="'+p.amp+'" data-k="amp">'+
+    '<label>ขยับตามชิ้นอื่น (เช่น ตาและผมหน้าตามหัว)</label><select data-k="follow">'+fo+'</select></div>'}
+  P.innerHTML=h}
+
+P.addEventListener('click',function(e){
+  var b=e.target.closest('button'),c=e.target.closest('.card'),p=cur();
+  if(b&&b.dataset.up!==undefined){var i=+b.dataset.up;if(i>0){parts.splice(i-1,0,parts.splice(i,1)[0]);refresh()}return}
+  if(b&&b.dataset.dn!==undefined){var j=+b.dataset.dn;if(j<parts.length-1){parts.splice(j+1,0,parts.splice(j,1)[0]);refresh()}return}
+  if(b&&b.dataset.del!==undefined){var d=parts.splice(+b.dataset.del,1)[0];parts.forEach(function(q){if(q.follow===d.id)q.follow=''});if(sel===d.id)sel=parts.length?parts[0].id:null;refresh();return}
+  if(b&&b.hasAttribute('data-piv')){pivotMode=!pivotMode;panel();return}
+  if(b&&b.dataset.pre&&p){p.px=50;p.py=+b.dataset.pre;rig.layout();ov();return}
+  if(c){sel=c.dataset.id;pivotMode=false;panel();ov()}
+});
+P.addEventListener('input',function(e){var p=cur(),k=e.target.dataset.k;if(!p||!k)return;
+  var v=e.target.value;
+  if(k==='s')p.s=v/100;else if(k==='amp')p.amp=+v;else p[k]=v;
+  rig.layout();ov();
+  if(k==='s'||k==='amp'){var lb=e.target.previousElementSibling;lb.textContent=(k==='s'?'ขนาด '+v+'%':'ความแรง '+v)}
+});
+
+/* ลากชิ้น / ตั้งจุดหมุน */
+function setPivot(e){var p=cur(),r=stage.getBoundingClientRect(),f=rig.fit();
+  p.px=clamp(((e.clientX-r.left)-p.ox*f)/(p.w*f*p.s)*100);p.py=clamp(((e.clientY-r.top)-p.oy*f)/(p.h*f*p.s)*100);rig.layout();ov()}
+stage.addEventListener('pointerdown',function(e){if(mode!=='edit'||!cur())return;
+  try{stage.setPointerCapture(e.pointerId)}catch(_){}
+  if(pivotMode){ed={piv:true};setPivot(e)}else ed={x:e.clientX,y:e.clientY}});
+stage.addEventListener('pointermove',function(e){if(!ed||mode!=='edit')return;var p=cur();
+  if(ed.piv)return setPivot(e);var f=rig.fit();p.ox+=(e.clientX-ed.x)/f;p.oy+=(e.clientY-ed.y)/f;ed.x=e.clientX;ed.y=e.clientY;rig.layout();ov()});
+stage.addEventListener('pointerup',function(){ed=null});
+
+/* โหมด */
+function setMode(m){mode=m;$('mEdit').classList.toggle('on',m==='edit');$('mTest').classList.toggle('on',m==='test');pivotMode=false;panel();ov()}
+$('mEdit').onclick=function(){setMode('edit')};$('mTest').onclick=function(){setMode('test')};
+
+/* อัปโหลด */
+$('file').addEventListener('change',function(){
+  var fs=[].slice.call(this.files),res=[],n=0;this.value='';
+  fs.forEach(function(f,i){var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){
+    res[i]={name:f.name.replace(/\.[^.]+$/,''),src:r.result,w:im.naturalWidth,h:im.naturalHeight};
+    if(++n===fs.length){res.forEach(add);refresh();MSG.textContent='เพิ่ม '+n+' ชิ้นแล้ว'}};im.src=r.result};r.readAsDataURL(f)})});
+
+/* ตัวอย่างหุ่นง่าย ๆ วาดด้วยโค้ด */
+$('demo').onclick=function(){
+  parts.length=0;var W=300,H=400;
+  function mk(name,draw,o){var c=document.createElement('canvas');c.width=W;c.height=H;var x=c.getContext('2d');draw(x);
+    var q={name:name,src:c.toDataURL(),w:W,h:H};for(var k in o)q[k]=o[k];add(q);return q.id}
+  function rr(x,a,b,w,h,r,col){x.fillStyle=col;x.beginPath();x.roundRect(a,b,w,h,r);x.fill()}
+  function ci(x,a,b,r,col){x.fillStyle=col;x.beginPath();x.arc(a,b,r,0,7);x.fill()}
+  mk('ผมหลัง',function(x){x.fillStyle='#f2a0bd';x.beginPath();x.ellipse(150,165,92,100,0,0,7);x.fill()},{motion:'swing',amp:70,py:30});
+  mk('ตัว',function(x){rr(x,125,338,18,42,6,'#fbe3cf');rr(x,157,338,18,42,6,'#fbe3cf');rr(x,118,376,30,14,6,'#4a3b3b');rr(x,152,376,30,14,6,'#4a3b3b');rr(x,105,245,90,105,20,'#d8b896');rr(x,128,300,44,28,8,'#c9a47f')},{motion:'breathe',amp:50,py:95});
+  mk('แขนซ้าย',function(x){rr(x,78,250,28,72,12,'#d8b896');ci(x,92,326,10,'#fbe3cf')},{motion:'swing',amp:60,px:31,py:64});
+  mk('แขนขวา',function(x){rr(x,194,250,28,72,12,'#d8b896');ci(x,208,326,10,'#fbe3cf')},{motion:'swing',amp:60,px:69,py:64});
+  var hd=mk('หัว',function(x){ci(x,150,175,72,'#fbe3cf');ci(x,112,205,10,'rgba(255,140,160,.45)');ci(x,188,205,10,'rgba(255,140,160,.45)')},{motion:'swing',amp:22,py:62});
+  mk('ตา',function(x){[122,178].forEach(function(a){x.fillStyle='#7b5cd6';x.beginPath();x.ellipse(a,184,12,16,0,0,7);x.fill();ci(x,a,186,6,'#2b2d4f');ci(x,a-3,178,3.5,'#fff')})},{motion:'blink',py:46,follow:hd});
+  mk('ผมหน้า',function(x){x.fillStyle='#f6aec6';x.beginPath();x.arc(150,170,76,Math.PI*1.02,Math.PI*1.98);
+    [[205,185],[190,150],[165,192],[145,148],[120,190],[105,150],[86,184]].forEach(function(q){x.lineTo(q[0],q[1])});x.closePath();x.fill()},{follow:hd,py:62});
+  sel=parts[1].id;refresh();MSG.textContent='ลองกด ทดลองขยับ แล้วแตะหรือลากตัวละคร'};
+
+/* ส่งออก */
+$('exp').onclick=function(){
+  if(!parts.length){MSG.textContent='ยังไม่มีชิ้นส่วนให้ส่งออก';return}
+  var cfg={parts:parts.map(function(p){return{id:p.id,name:p.name,src:p.src,w:p.w,h:p.h,ox:p.ox,oy:p.oy,s:p.s,px:p.px,py:p.py,motion:p.motion,amp:p.amp,follow:p.follow}}),lines:LINES};
+  var html='<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ตัวละคร</title><style>html,body{margin:0;height:100%;background:transparent;overflow:hidden}#s{position:fixed;inset:0}</style></head><body><div id="s"></div><script>var CFG='+JSON.stringify(cfg)+';('+createRig.toString()+')(document.getElementById("s"),CFG,{});<\/script></body></html>';
+  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));a.download='character.html';
+  document.body.appendChild(a);a.click();a.remove();MSG.textContent='ดาวน์โหลด character.html แล้ว (รูปฝังอยู่ในไฟล์เดียว)'};
+
+panel();
+</script>
+</body>
+</html>

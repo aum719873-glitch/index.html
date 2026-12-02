@@ -201,5 +201,17 @@ $('exp').onclick=function(){
 
 panel();
 </script>
+<script>
+/* ส่งตัวละครปัจจุบันให้หน้าเอฟเฟกต์ใช้เป็นแบบอย่าง (ประกอบชิ้นส่วนเป็น PNG รูปเดียว) */
+function getCharacterImage(){return new Promise(function(done){
+  if(!parts.length){done(null);return}
+  var mw=1,mh=1;parts.forEach(function(p){mw=Math.max(mw,p.w);mh=Math.max(mh,p.h)});
+  var k=Math.min(1,700/Math.max(mw,mh)),c=document.createElement('canvas');c.width=Math.round(mw*k);c.height=Math.round(mh*k);
+  var x=c.getContext('2d');
+  Promise.all(parts.map(function(p){return new Promise(function(r){var i=new Image();i.onload=function(){r(i)};i.onerror=function(){r(null)};i.src=p.src})})).then(function(im){
+    im.forEach(function(i,j){var p=parts[j];if(i)x.drawImage(i,p.ox*k,p.oy*k,p.w*p.s*k,p.h*p.s*k)});
+    done(c.toDataURL('image/png'))})})}
+</script>
+<script src="fx-bridge.js" data-effects="item-effect-maker.html"></script>
 </body>
 </html>

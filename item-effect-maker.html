@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ตัวสร้างไอเทมเสริมแบบเฟรมวน</title>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eceaf3;--pn:#fff;--ink:#2b2d4f;--mut:#6d6f93;--ac:#5b57e8;--ln:#d3d1e2;--stg:#b9b8cc;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1d1e33;--pn:#2a2c4a;--ink:#eceaf3;--mut:#9a9cc0;--ac:#8f8cff;--ln:#44466e;--stg:#46476b}}
+:root[data-theme="dark"]{--bg:#1d1e33;--pn:#2a2c4a;--ink:#eceaf3;--mut:#9a9cc0;--ac:#8f8cff;--ln:#44466e;--stg:#46476b}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 "Prompt","Noto Sans Thai",system-ui,sans-serif}
+.w{max-width:520px;margin:auto;padding:12px;display:grid;gap:12px}
+h1{font-size:18px;margin:4px 0 0}h2{font-size:14px;margin:0 0 8px}
+.c{background:var(--pn);border:1px solid var(--ln);border-radius:16px;padding:12px}
+.stage{position:relative;aspect-ratio:3/4;width:100%;max-width:300px;margin:auto;background:var(--stg);border-radius:14px;overflow:hidden}
+.stage>*{position:absolute}
+#chr{inset:0;width:100%;height:100%;object-fit:fill;z-index:1}
+#guide{border:2px dashed var(--ac);border-radius:6px;pointer-events:none;z-index:50}
+.it{max-width:none;height:auto;pointer-events:none}
+.r{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.b{font:inherit;font-weight:500;border:1px solid var(--ln);background:var(--bg);color:var(--ink);border-radius:10px;padding:7px 11px}
+.b.p{background:var(--ac);color:#fff;border-color:var(--ac)}
+.b input{display:none}
+select,input[type=text],input[type=number],textarea{font:inherit;background:var(--bg);color:var(--ink);border:1px solid var(--ln);border-radius:10px;padding:6px 8px;min-width:0}
+input[type=number]{width:54px}
+.strip{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
+.th{flex:none;width:64px;border:2px solid var(--ln);border-radius:10px;background:var(--bg);color:var(--ink);padding:3px;font:inherit;font-size:11px}
+.th.on{border-color:var(--ac)}.th img{width:100%;height:48px;object-fit:contain;display:block}
+.lb{display:flex;justify-content:space-between;margin-top:6px;color:var(--mut)}
+input[type=range]{width:100%;accent-color:var(--ac)}
+textarea{width:100%;box-sizing:border-box;height:90px;font:11px monospace}
+.m{color:var(--mut);font-size:12px}
+.tabs{display:flex;gap:8px}.tabs .b{flex:1;font-weight:700;padding:10px}.tabs .on{background:var(--ac);color:#fff;border-color:var(--ac)}
+a.b{text-decoration:none;color:var(--ink)}
+code{white-space:pre-wrap;display:block;font-size:11px;background:var(--bg);padding:8px;border-radius:8px;overflow-x:auto}
+</style></head><body><div class="w">
+<h1>✨ ตัวสร้างเอฟเฟกต์ตัวละคร</h1>
+<div class="tabs"><button class="b" id="tc">🧍 สร้างตัวละคร</button><button class="b on" id="te">✨ สร้างเอฟเฟกต์</button></div>
+<div class="c" id="pc" hidden>
+ <h2>ตัวละครของคุณ</h2>
+ <p class="m" style="margin:0 0 8px">สร้างตัวละครในเครื่องมือสร้างตัวละครของคุณ แล้วเอาไฟล์ที่ส่งออกมาอัปโหลดที่นี่ ตัวละครใช้เป็นตัวอย่างให้จัดเอฟเฟกต์เท่านั้น ตอนส่งออกจะไม่รวมตัวละคร</p>
+ <div class="r"><input type="text" id="cu" placeholder="ลิงก์หรือชื่อไฟล์เครื่องมือสร้างตัวละคร เช่น creator.html" style="flex:1"><a class="b" id="co" target="_blank" rel="noopener" href="#">เปิด</a></div>
+ <div class="r"><label class="b p">⬆ อัปโหลดไฟล์ตัวละคร<input type="file" accept="image/*,.json,.html,application/json,text/html" id="chf2"></label><span class="m" id="cm"></span></div>
+</div>
+<div id="pe" style="display:contents">
+
+<div class="c">
+ <div class="stage" id="stage">
+  <svg viewBox="0 0 300 400" style="inset:0;width:100%;height:100%;z-index:1" id="sil"><g fill="var(--ln)" opacity=".8"><circle cx="150" cy="70" r="46"/><rect x="80" y="125" width="140" height="140" rx="30"/><rect x="95" y="255" width="46" height="130" rx="18"/><rect x="159" y="255" width="46" height="130" rx="18"/></g></svg>
+  <img id="chr" alt="" hidden><div id="guide"></div>
+ </div>
+ <div class="r" style="justify-content:center">
+  <button class="b p" id="pp">⏸ หยุด</button>
+  <span class="m" id="ix">เฟรม -</span>
+  <label class="m"><input type="checkbox" id="gd" checked> กรอบตำแหน่ง</label>
+ </div>
+ <div class="r" style="justify-content:center">
+  <label class="b">🧍 ใส่รูปตัวละคร<input type="file" accept="image/*" id="chf"></label>
+  <button class="b" id="chx">ใช้ตัวอย่าง</button>
+ </div>
+</div>
+
+<div class="c"><h2>ชั้นไอเทม (แต่ละชั้นติดคนละส่วนของตัวละคร)</h2>
+ <div class="strip" id="lys"></div>
+ <div class="r"><select id="an"><option value="head">ติดหัว</option><option value="torso">ติดลำตัว</option><option value="legs">ติดขา</option><option value="char">ทั้งตัว</option></select>
+  <span class="m">z</span><input type="number" id="z" step=".5" value="7">
+  <select id="sd"><option value="8">หน้าตัวละคร</option><option value="0">หลังตัวละคร</option></select>
+  <button class="b p" id="lad">＋ เพิ่มชั้น</button><button class="b" id="ldl">ลบชั้น</button></div>
+ <p class="m" style="margin:6px 0 0">เช่น ชั้น 1 ติดหัว, ชั้น 2 ติดลำตัว, ชั้น 3 ติดขา แต่ละชั้นมีเฟรมของตัวเอง เล่นพร้อมกัน</p>
+</div>
+
+<div class="c"><h2>เฟรมของชั้นที่เลือก (แตะเพื่อแก้ไข)</h2>
+ <div class="strip" id="strip"></div>
+ <div class="r">
+  <label class="b p">＋ เพิ่มรูปเป็นเฟรม<input type="file" accept="image/*" multiple id="addf"></label>
+  <button class="b" id="dup">ทำซ้ำ</button><button class="b" id="del">ลบ</button>
+  <button class="b" id="mvl">◀</button><button class="b" id="mvr">▶</button>
+ </div>
+ <div class="r"><span class="m">สไปรต์ชีต</span><input type="number" id="cols" value="4" min="1"><span class="m">คอลัมน์ ×</span><input type="number" id="rows" value="1" min="1"><span class="m">แถว</span>
+  <label class="b">ตัดภาพ<input type="file" accept="image/*" id="slf"></label></div>
+</div>
+
+<div class="c"><h2>ค่าของเฟรมที่เลือก</h2><div id="props"></div>
+ <label class="m" style="display:block;margin-top:8px"><input type="checkbox" id="fl"> พลิกซ้าย-ขวา</label>
+</div>
+
+<div class="c"><h2>สร้างเฟรมอัตโนมัติจากเฟรมที่เลือก</h2>
+ <div class="r"><span class="m">จำนวน</span><input type="number" id="pn" value="8" min="2" max="24"><span id="pr" style="display:contents"></span></div>
+ <p class="m" style="margin:6px 0 0">จะแทนที่เฟรมที่เลือกด้วยชุดเฟรมใหม่ แล้วปรับแต่งทีละเฟรมต่อได้</p>
+</div>
+
+<div class="c"><h2>ตั้งค่าไอเทม</h2>
+ <div class="r"><input type="text" id="nm" placeholder="ชื่อไอเทม" style="flex:1">
+  <select id="sl2"><option value="accessory">ไอเทมเสริม</option><option value="effect">เอฟเฟกต์</option><option value="hat">หมวก</option><option value="face">หน้าตา</option><option value="top">เสื้อ</option><option value="bottom">กางเกง</option><option value="shoes">รองเท้า</option></select></div>
+ <div class="r"><select id="lp"><option value="loop">วนซ้ำ</option><option value="pp">ไป-กลับ</option></select>
+  <label class="m"><input type="checkbox" id="tw"> เกลี่ยเฟรมให้ลื่น</label></div>
+</div>
+
+<div class="c"><h2>ส่งออก / นำเข้า</h2>
+ <textarea id="json" placeholder="กด “สร้าง JSON” เพื่อส่งออก หรือวาง JSON แล้วกด “โหลด” เพื่อแก้ต่อ"></textarea>
+ <div class="r"><button class="b p" id="ex">สร้าง JSON เฉพาะเอฟเฟกต์</button><button class="b" id="cp">คัดลอก</button><button class="b" id="im">โหลด</button><span class="m" id="msg"></span></div>
+ <details style="margin-top:8px"><summary class="m">โค้ดเล่นเฟรมในเกม (วางต่อจาก dress())</summary>
+<code>function animate(img,l,a){let k=0;(function step(){const f=l.frames[k];img.src=f.src;
+img.style.left=(a.x+a.w*f.ox/100)+'%';img.style.top=(a.y+a.h*f.oy/100)+'%';
+img.style.width=(a.w*f.sc/100)+'%';img.style.opacity=f.op;
+img.style.transformOrigin=(f.px??50)+'% '+(f.py??50)+'%';img.style.transform=`rotate(${f.rot}deg) scaleX(${(f.sx??1)*(f.fl?-1:1)})`;
+k=(k+1)%l.frames.length;setTimeout(step,f.ms)})()}
+// ใช้ 1 ครั้งต่อ 1 ไอเทม:
+it.layers.forEach(l=>{const img=new Image();img.style.zIndex=l.z;(l.anchor==='head'&&hd?hd:rg).appendChild(img);animate(img,l,AN[l.anchor])})</code>
+  <p class="m">แต่ละชั้นติดกับส่วนของตัวละครของมันเอง (AN[l.anchor] ตัวเดียวกับที่ dress() ใช้อยู่)</p></details>
+</div>
+</div>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+const AN={head:[20,0,60,30],torso:[15,28,70,38],legs:[15,60,70,40],char:[0,0,100,100]};
+const D={ox:0,oy:0,sc:100,sx:1,rot:0,px:50,py:50,op:1,fl:0,ms:150};
+const P=[['ox','ซ้าย-ขวา',-100,200,.5],['oy','บน-ล่าง',-150,250,.5],['sc','ขนาด',10,300,1],['sx','ยืดแนวนอน (ใช้กระพือ)',.1,1.5,.05],['rot','หมุน (องศา)',-180,180,1],['px','จุดหมุนแนวนอน %',0,100,1],['py','จุดหมุนแนวตั้ง %',0,100,1],['op','ความโปร่งใส',0,1,.05],['ms','เวลาของเฟรม (มิลลิวินาที)',30,2000,10]];
+const PR={float:['ลอยขึ้นลง',(f,u)=>({oy:f.oy+5*Math.sin(u*6.283)})],pulse:['เต้นตุบ',(f,u)=>({sc:f.sc*(1+.12*Math.sin(u*6.283))})],blink:['กระพริบ',(f,u)=>({op:.35+.65*(.5+.5*Math.cos(u*6.283))})],spin:['หมุน',(f,u)=>({rot:u*360-180})],flap:['กระพือปีก',(f,u)=>({sx:.45+.55*(.5+.5*Math.cos(u*6.283)),rot:f.rot+8*Math.sin(u*6.283)})],sway:['โยกซ้ายขวา',(f,u)=>({rot:f.rot+12*Math.sin(u*6.283)})]};
+function mk(o){const x={name:o.name||'',slot:o.slot||'accessory',loop:o.loop||'loop',tween:o.tween?1:0,ar:o.ar||0,layers:o.layers};
+Object.defineProperties(x,{frames:{get:()=>x.layers[L].frames},anchor:{get:()=>x.layers[L].anchor,set:v=>x.layers[L].anchor=v},z:{get:()=>x.layers[L].z,set:v=>x.layers[L].z=v}});return x}
+let I=mk({layers:[{anchor:'head',z:7,frames:[]}]}),L=0,sel=0,play=1,t=0,last=0,els=[];
+const fr=()=>I.layers[L].frames,AL={head:'หัว',torso:'ลำตัว',legs:'ขา',char:'ทั้งตัว'};
+const rd=f=>new Promise(r=>{const x=new FileReader();x.onload=()=>r(x.result);x.readAsDataURL(f)});
+const img=s=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(i);i.src=s});
+async function shrink(src){const i=await img(src),k=Math.min(1,384/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(i.width*k));c.height=Math.max(1,Math.round(i.height*k));c.getContext('2d').drawImage(i,0,0,c.width,c.height);return c.toDataURL('image/png')}
+$('#props').innerHTML=P.map(p=>`<div class="lb"><span>${p[1]}</span><b id="v_${p[0]}"></b></div><input type="range" id="r_${p[0]}" min="${p[2]}" max="${p[3]}" step="${p[4]}">`).join('');
+$('#pr').innerHTML=Object.keys(PR).map(k=>`<button class="b" data-pr="${k}">${PR[k][0]}</button>`).join('');
+function sync(){const f=I.frames[sel];P.forEach(p=>{const r=$('#r_'+p[0]);r.disabled=!f;if(f){r.value=f[p[0]];$('#v_'+p[0]).textContent=f[p[0]]}});$('#fl').checked=!!(f&&f.fl)}
+function list(){$('#strip').innerHTML=I.frames.map((f,i)=>`<button class="th ${i===sel?'on':''}" data-i="${i}"><img src="${f.src}" alt="">${i+1} · ${f.ms}ms</button>`).join('')||'<span class="m">ยังไม่มีเฟรม — กด “เพิ่มรูปเป็นเฟรม” หรือ “ตัดภาพ”</span>'}
+function guide(){const a=AN[I.anchor],g=$('#guide');g.style.cssText=`left:${a[0]}%;top:${a[1]}%;width:${a[2]}%;height:${a[3]}%;display:${$('#gd').checked?'block':'none'}`}
+function layers(){$('#lys').innerHTML=I.layers.map((l,i)=>`<button class="th ${i===L?'on':''}" data-l="${i}">ชั้น ${i+1}<br>${AL[l.anchor]}<br>${l.frames.length} เฟรม</button>`).join('');
+ const st=$('#stage');while(els.length<I.layers.length){const e=new Image();e.className='it';st.appendChild(e);els.push(e)}while(els.length>I.layers.length)els.pop().remove()}
+function all(){if(L>=I.layers.length)L=I.layers.length-1;layers();list();sync();guide();$('#an').value=I.anchor;$('#z').value=I.z;$('#sd').value=I.z<1?'0':'8'}
+function seq(F){const n=F.length,s=[...Array(n).keys()];return I.loop==='pp'&&n>2?s.concat(s.slice(1,-1).reverse()):s}
+function draw(el,l,f,g,p){const a=AN[l.anchor],V=k=>f[k]+(g[k]-f[k])*p;
+ el.style.cssText=`left:${a[0]+a[2]*V('ox')/100}%;top:${a[1]+a[3]*V('oy')/100}%;width:${a[2]*V('sc')/100}%;opacity:${V('op')};transform-origin:${V('px')}% ${V('py')}%;transform:rotate(${V('rot')}deg) scaleX(${V('sx')*(f.fl?-1:1)});z-index:${l.z}`;
+ if(el.getAttribute('src')!==f.src)el.src=f.src}
+function tick(n){requestAnimationFrame(tick);const dt=Math.min(n-last,100);last=n;if(play)t+=dt;
+ I.layers.forEach((l,i)=>{const el=els[i],F=l.frames;if(!el)return;if(!F.length){el.style.display='none';return}el.style.display='';
+  if(!play&&i===L){const f=F[Math.min(sel,F.length-1)];draw(el,l,f,f,0);return}
+  const s=seq(F),tot=s.reduce((q,j)=>q+F[j].ms,0);let a=t%tot,k=0;while(k<s.length-1&&a>=F[s[k]].ms){a-=F[s[k]].ms;k++}
+  const f=F[s[k]],g=F[s[(k+1)%s.length]];draw(el,l,f,g,I.tween?a/f.ms:0);if(i===L)$('#ix').textContent=`ชั้น ${i+1} · เฟรม ${s[k]+1}/${F.length}`});
+ if(!play)$('#ix').textContent=fr().length?`ชั้น ${L+1} · เฟรม ${sel+1}/${fr().length}`:'เฟรม -'}
+requestAnimationFrame(tick);
+function setPlay(v){play=v;$('#pp').textContent=v?'⏸ หยุด':'▶ เล่น'}
+$('#pp').onclick=()=>setPlay(!play);
+P.forEach(p=>{const r=$('#r_'+p[0]);r.oninput=()=>{const f=I.frames[sel];if(!f)return;f[p[0]]=+r.value;$('#v_'+p[0]).textContent=r.value;if(play)setPlay(0)};r.onchange=list});
+$('#fl').onchange=e=>{const f=I.frames[sel];if(f)f.fl=e.target.checked?1:0};
+$('#strip').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;sel=+b.dataset.i;setPlay(0);all()};
+$('#addf').onchange=async e=>{for(const f of e.target.files)I.frames.push({...D,src:await shrink(await rd(f))});e.target.value='';sel=I.frames.length-1;all()};
+$('#slf').onchange=async e=>{const f=e.target.files[0];if(!f)return;const im=await img(await rd(f)),c=Math.max(1,+$('#cols').value|0),r=Math.max(1,+$('#rows').value|0),w=Math.floor(im.width/c),h=Math.floor(im.height/r);
+ for(let y=0;y<r;y++)for(let x=0;x<c;x++){const cv=document.createElement('canvas');cv.width=w;cv.height=h;cv.getContext('2d').drawImage(im,x*w,y*h,w,h,0,0,w,h);I.frames.push({...D,src:await shrink(cv.toDataURL())})}
+ e.target.value='';sel=I.frames.length-1;all()};
+$('#dup').onclick=()=>{const f=I.frames[sel];if(!f)return;I.frames.splice(sel+1,0,{...f});sel++;all()};
+$('#del').onclick=()=>{if(!I.frames.length)return;I.frames.splice(sel,1);sel=Math.max(0,Math.min(sel,I.frames.length-1));all()};
+const mv=d=>{const j=sel+d;if(j<0||j>=I.frames.length)return;[I.frames[sel],I.frames[j]]=[I.frames[j],I.frames[sel]];sel=j;all()};
+$('#mvl').onclick=()=>mv(-1);$('#mvr').onclick=()=>mv(1);
+$('#lys').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;L=+b.dataset.l;sel=0;all()};
+$('#lad').onclick=()=>{I.layers.push({anchor:'torso',z:7,frames:[]});L=I.layers.length-1;sel=0;all()};
+$('#ldl').onclick=()=>{if(I.layers.length<2){I.layers[0].frames=[];sel=0;all();return}I.layers.splice(L,1);L=Math.max(0,L-1);sel=0;all()};
+$('#pr').onclick=e=>{const k=e.target.dataset.pr,f=I.frames[sel];if(!k||!f)return;const n=Math.max(2,Math.min(24,+$('#pn').value|0)),nf=[...Array(n)].map((_,i)=>({...f,...PR[k][1](f,i/n)}));I.frames.splice(sel,1,...nf);setPlay(1);all()};
+[['nm','name'],['sl2','slot'],['an','anchor'],['lp','loop']].forEach(([id,k])=>$('#'+id).oninput=e=>{I[k]=e.target.value;guide();layers()});
+$('#z').oninput=e=>{I.z=+e.target.value||0;$('#sd').value=I.z<1?'0':'8'};$('#sd').onchange=e=>{I.z=+e.target.value;$('#z').value=I.z};$('#tw').onchange=e=>I.tween=e.target.checked?1:0;$('#gd').onchange=guide;
+$('#chf').onchange=e=>{const f=e.target.files[0];if(f)setChar(f);e.target.value=''};
+$('#chx').onclick=()=>{$('#chr').hidden=true;$('#sil').style.display='';$('#stage').style.aspectRatio='3/4';I.ar=0};
+$('#ex').onclick=()=>{$('#json').value=JSON.stringify(I);$('#msg').textContent='สร้างแล้ว';if(EMB)parent.postMessage({type:'fx-export',effect:JSON.parse($('#json').value)},'*')};
+$('#cp').onclick=async()=>{const j=$('#json');j.select();try{await navigator.clipboard.writeText(j.value);$('#msg').textContent='คัดลอกแล้ว'}catch(_){try{document.execCommand('copy');$('#msg').textContent='คัดลอกแล้ว'}catch(__){$('#msg').textContent='แตะค้างที่ช่องแล้วเลือกคัดลอก'}}};
+$('#im').onclick=()=>{try{const o=JSON.parse($('#json').value),ls=Array.isArray(o.layers)?o.layers:Array.isArray(o.frames)?[{anchor:o.anchor,z:o.z,frames:o.frames}]:null;if(!ls)throw 0;I=mk({...o,layers:ls.map(l=>({anchor:AN[l.anchor]?l.anchor:'head',z:Number.isFinite(+l.z)?+l.z:8,frames:(l.frames||[]).map(f=>({...D,...f}))}))});L=0;sel=0;$('#nm').value=I.name;$('#sl2').value=I.slot;$('#lp').value=I.loop;$('#tw').checked=!!I.tween;all();$('#msg').textContent='โหลดแล้ว'}catch(_){$('#msg').textContent='JSON ไม่ถูกต้อง'}};
+async function comp(pl,W,H){const k=Math.min(1,600/Math.max(W,H)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(W*k));c.height=Math.max(1,Math.round(H*k));const x=c.getContext('2d');for(const p of pl){const i=await img(p.src);try{x.drawImage(i,p.x*k,p.y*k,p.w*k,p.h*k)}catch(_){}}return c.toDataURL('image/png')}
+async function charFrom(f){if(/^image\//.test(f.type))return rd(f);const txt=await f.text();let d;try{d=JSON.parse(txt)}catch(_){}
+ if(!d){const q=txt.match(/var CFG=([\s\S]*?);\(function createRig/);if(q)try{d={type:'engine',cfg:JSON.parse(q[1])}}catch(_){}}
+ if(d){d=d.character||d;const P=(d.type==='engine'&&d.cfg&&d.cfg.parts)||(Array.isArray(d.parts)&&d.parts);
+  if(P){const pl=P.map(p=>({src:p.src,x:p.ox,y:p.oy,w:p.w*(p.s||1),h:p.h*(p.s||1)}));return comp(pl,Math.max(...P.map(p=>p.w)),Math.max(...P.map(p=>p.h)))}
+  if(d.parts&&d.parts.body){const W=1000*(d.ar||.75),H=1000,pl=['body','handL','handR','hoodie','head','eyes','hair'].filter(k=>d.parts[k]).map(k=>{const p=d.parts[k];return{src:p.src,x:p.x/100*W,y:p.y/100*H,w:p.w/100*W,h:p.h/100*H}});return comp(pl,W,H)}}
+ const m=txt.match(/data:image\/[a-z+]+;base64,[A-Za-z0-9+\/=]+/);return m?m[0]:null}
+async function setChar(f){const m=$('#cm');m.textContent='กำลังอ่านไฟล์…';try{const s=await charFrom(f);if(!s)throw 0;const i=await img(s);if(!i.width)throw 0;$('#chr').src=s;$('#chr').hidden=false;$('#sil').style.display='none';$('#stage').style.aspectRatio=i.width+'/'+i.height;I.ar=+(i.width/i.height).toFixed(4);m.textContent='โหลดตัวละครแล้ว';tab('e')}catch(_){m.textContent='อ่านไฟล์นี้ไม่ได้ ลองใช้รูป PNG พื้นหลังโปร่งใส'}}
+const tab=v=>{$('#pc').hidden=v!=='c';$('#pe').style.display=v==='c'?'none':'contents';$('#tc').classList.toggle('on',v==='c');$('#te').classList.toggle('on',v!=='c')};
+$('#tc').onclick=()=>tab('c');$('#te').onclick=()=>tab('e');
+$('#chf2').onchange=e=>{const f=e.target.files[0];if(f)setChar(f);e.target.value=''};
+const setU=u=>{$('#co').href=u&&!/^\s*javascript:/i.test(u)?u:'#'};
+$('#cu').oninput=e=>{const u=e.target.value.trim();setU(u);try{localStorage.setItem('cu',u)}catch(_){}};
+try{const u=localStorage.getItem('cu')||'';$('#cu').value=u;setU(u)}catch(_){}
+async function useChar(s){const i=await img(s);if(!i.width)return;$('#chr').src=s;$('#chr').hidden=false;$('#sil').style.display='none';$('#stage').style.aspectRatio=i.width+'/'+i.height;I.ar=+(i.width/i.height).toFixed(4)}
+const EMB=window.parent!==window;
+if(EMB){/* ถูกดึงเข้ามาในหน้าสร้างตัวละคร: ปุ่มสร้างตัวละคร = กลับไปหน้าเดิม, รับตัวละครมาเป็นแบบอย่าง */
+ $('#tc').onclick=()=>parent.postMessage({type:'fx-back'},'*');
+ addEventListener('message',e=>{if(e.source!==parent)return;const d=e.data||{};if(d.type==='fx-char'&&/^(data:image\/|blob:)/.test(d.src||''))useChar(d.src)});
+ parent.postMessage({type:'fx-ready'},'*')}
+all();
+</script></body></html>

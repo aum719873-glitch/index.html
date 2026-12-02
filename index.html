@@ -28,6 +28,7 @@ h1{font-size:20px;margin-bottom:6px}
 .ctl{background:#fff;border-radius:16px;padding:12px;margin-top:10px;font-size:13px}
 .ctl label{display:block;margin:10px 0 4px;font-weight:500}
 .ctl input[type=range],.ctl select{width:100%}
+.ctl input.nm{width:100%;font:inherit;padding:8px;border-radius:10px;border:1px solid var(--line)}
 .ctl select{font:inherit;padding:8px;border-radius:10px;border:1px solid var(--line)}
 .pv{display:flex;gap:6px;flex-wrap:wrap}
 .pv button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 10px;font:inherit;font-size:13px}
@@ -113,7 +114,7 @@ var esc=function(s){return String(s).replace(/[&<>"]/g,'')};
 var clamp=function(v){return Math.max(0,Math.min(100,v))};
 
 function add(o){o.id='p'+(++uid);o.ox=o.ox||0;o.oy=o.oy||0;o.s=o.s||1;if(o.px==null)o.px=50;if(o.py==null)o.py=50;
-  o.motion=o.motion||'none';if(o.amp==null)o.amp=50;o.follow=o.follow||'';parts.push(o);sel=o.id}
+  o.motion=o.motion||'none';if(o.amp==null)o.amp=50;o.follow=o.follow||'';o.role=o.role||'';parts.push(o);sel=o.id}
 function refresh(){rig.build();panel();ov()}
 
 function ov(){var p=cur();O.innerHTML='';if(!p||mode!=='edit')return;var f=rig.fit();
@@ -130,6 +131,8 @@ function panel(){
     var opts=[['none','ไม่ขยับ'],['breathe','หายใจ (ยืดหดตัว)'],['swing','แกว่งตามแรง (ผม แขน)'],['bob','ลอยขึ้นลง'],['blink','กะพริบ']].map(function(m){return '<option value="'+m[0]+'"'+(p.motion===m[0]?' selected':'')+'>'+m[1]+'</option>'}).join('');
     var fo='<option value="">ไม่ตามชิ้นไหน</option>'+parts.filter(function(q){return q.id!==p.id}).map(function(q){return '<option value="'+q.id+'"'+(p.follow===q.id?' selected':'')+'>'+esc(q.name)+'</option>'}).join('');
     h+='<div class="ctl"><b>ชิ้นที่เลือก: '+esc(p.name)+'</b><p class="hint">ลากบนภาพเพื่อย้ายชิ้นนี้</p>'+
+    '<label>ชื่อชิ้นส่วน (ตั้งเองได้ เช่น แขนซ้าย)</label><input type="text" class="nm" data-k="name" value="'+esc(p.name)+'" maxlength="40">'+
+    '<label>หน้าที่ของชิ้นนี้</label><select data-k="role"><option value=""'+(!p.role?' selected':'')+'>ทั่วไป (ให้ระบบเดาเอง)</option><option value="arm"'+(p.role==='arm'?' selected':'')+'>เป็นแขน (ยื่นไปจับจุดที่แตะ)</option></select>'+
     '<label>ขนาด '+Math.round(p.s*100)+'%</label><input type="range" min="30" max="200" value="'+Math.round(p.s*100)+'" data-k="s">'+
     '<label>จุดหมุน (วงกลมแดงบนภาพ)</label><div class="pv"><button data-piv class="'+(pivotMode?'on':'')+'">'+(pivotMode?'แตะบนภาพเพื่อวางจุด':'ตั้งจุดหมุนด้วยการแตะ')+'</button><button data-pre="5">บน</button><button data-pre="50">กลาง</button><button data-pre="95">ล่าง</button></div>'+
     '<label>การขยับ</label><select data-k="motion">'+opts+'</select>'+
@@ -149,9 +152,13 @@ P.addEventListener('click',function(e){
 P.addEventListener('input',function(e){var p=cur(),k=e.target.dataset.k;if(!p||!k)return;
   var v=e.target.value;
   if(k==='s')p.s=v/100;else if(k==='amp')p.amp=+v;else p[k]=v;
+  if(k==='name'){var cb=P.querySelector('.card.on b');if(cb)cb.textContent=v;var tt=P.querySelector('.ctl > b');if(tt)tt.textContent='ชิ้นที่เลือก: '+v;return}
+  if(k==='role')return;
   rig.layout();ov();
   if(k==='s'||k==='amp'){var lb=e.target.previousElementSibling;lb.textContent=(k==='s'?'ขนาด '+v+'%':'ความแรง '+v)}
 });
+
+P.addEventListener('change',function(e){var k=e.target.dataset.k;if(k==='name'){var p=cur();if(p&&!String(p.name).trim())p.name='ชิ้น '+(parts.indexOf(p)+1);panel()}});
 
 /* ลากชิ้น / ตั้งจุดหมุน */
 function setPivot(e){var p=cur(),r=stage.getBoundingClientRect(),f=rig.fit();
@@ -194,7 +201,7 @@ $('demo').onclick=function(){
 /* ส่งออก */
 $('exp').onclick=function(){
   if(!parts.length){MSG.textContent='ยังไม่มีชิ้นส่วนให้ส่งออก';return}
-  var cfg={parts:parts.map(function(p){return{id:p.id,name:p.name,src:p.src,w:p.w,h:p.h,ox:p.ox,oy:p.oy,s:p.s,px:p.px,py:p.py,motion:p.motion,amp:p.amp,follow:p.follow}}),lines:LINES};
+  var cfg={parts:parts.map(function(p){return{id:p.id,name:p.name,src:p.src,w:p.w,h:p.h,ox:p.ox,oy:p.oy,s:p.s,px:p.px,py:p.py,motion:p.motion,amp:p.amp,follow:p.follow,role:p.role||''}}),lines:LINES};
   var html='<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ตัวละคร</title><style>html,body{margin:0;height:100%;background:transparent;overflow:hidden}#s{position:fixed;inset:0}</style></head><body><div id="s"></div><script>var CFG='+JSON.stringify(cfg)+';('+createRig.toString()+')(document.getElementById("s"),CFG,{});<\/script></body></html>';
   var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));a.download='character.html';
   document.body.appendChild(a);a.click();a.remove();MSG.textContent='ดาวน์โหลด character.html แล้ว (รูปฝังอยู่ในไฟล์เดียว)'};

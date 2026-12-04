@@ -1,0 +1,124 @@
+<!DOCTYPE html><html lang="th"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>สตูดิโอเสียงตัวละคร</title><link rel="icon" href="data:,">
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eceaf3;--card:#fff;--ink:#2b2d4f;--mute:#6d6f93;--ac:#5b57e8;--mint:#9ad9c9;--line:#d3d1e2;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1d1e33;--card:#2a2c4a;--ink:#eceaf3;--mute:#9a9cc0;--ac:#8f8cff;--mint:#3fb9a3;--line:#44466e}}
+*{box-sizing:border-box}html,body{margin:0}body{background:var(--bg);color:var(--ink);font:400 15px/1.5 Prompt,"Noto Sans Thai",sans-serif;padding:14px;max-width:640px;margin:auto}
+h1{font:700 24px/1.2 Prompt,sans-serif;margin:6px 0 2px}p.s{margin:0 0 14px;color:var(--mute)}
+button,label.b{font:600 14px Prompt,"Noto Sans Thai",sans-serif;border:0;border-radius:12px;padding:10px 14px;background:var(--ac);color:#fff;cursor:pointer;display:inline-block}
+button.g,label.g{background:transparent;color:var(--ac);border:1.5px solid var(--line)}button:disabled{opacity:.4}
+button:focus-visible,label:focus-within{outline:3px solid var(--mint);outline-offset:2px}
+input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
+.stage{height:300px;border-radius:20px;background:repeating-conic-gradient(var(--line) 0 25%,transparent 0 50%) 0 0/20px 20px,var(--card);overflow:hidden;position:relative;margin:12px 0}
+.stage iframe{width:100%;height:100%;border:0;background:transparent}
+.empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--mute);padding:20px}
+.slot{background:var(--card);border-radius:16px;padding:12px 14px;margin:10px 0;border:1.5px solid var(--line)}
+.slot.on{border-color:var(--mint)}
+.hd{display:flex;gap:10px;align-items:center}.hd b{font:700 16px Prompt,sans-serif}.hd small{color:var(--mute);display:block;font-size:12.5px}
+.ic{font-size:26px;width:40px;text-align:center}.sp{flex:1}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}
+.chip{display:flex;align-items:center;gap:4px;background:var(--bg);border-radius:10px;padding:3px 4px 3px 10px;font-size:12.5px}
+.chip button{padding:4px 8px;border-radius:8px;font-size:13px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:8px;font-size:13px;color:var(--mute)}.row input[type=range]{flex:1;min-width:90px;accent-color:var(--ac)}
+.row input[type=number]{width:64px;padding:5px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.bar{position:sticky;bottom:0;background:var(--bg);padding:12px 0;display:flex;gap:10px;align-items:center;justify-content:space-between;border-top:1.5px solid var(--line);margin-top:14px}
+#msg{font-size:13px;color:var(--mute)}
+</style></head><body>
+<div style="display:flex;gap:10px;align-items:center"><button class="g" id="bk" hidden>← กลับ</button><h1 style="margin:6px 0 2px">ใส่เสียงตัวละคร</h1></div>
+<p class="s">ใส่เสียงสำเร็จรูป หรืออัปโหลดเสียงของคุณเองต่อท้ายได้ แล้วส่งออกเป็นไฟล์เดิม</p>
+<label class="b">ใช้ไฟล์ตัวละครอื่น<input type="file" id="cf" accept=".html,text/html"></label>
+<span id="nm" style="margin-left:8px;color:var(--mute)"></span>
+<div class="stage"><div class="empty" id="em">ยังไม่มีตัวละคร<br>ประกอบตัวละครในหน้าสร้างก่อน หรือเลือกไฟล์ .html ที่ส่งออกมา</div><iframe id="fr" hidden></iframe></div>
+<div id="sl"></div>
+<div class="bar"><span id="msg">รวมเสียง 0 ไฟล์</span><button id="ex" disabled>ส่งออกไฟล์</button></div>
+<script>
+var SLOTS=[
+["tap","👆","จิ้ม","แตะเบา ๆ ที่ตัวละคร"],
+["shake","🌀","เขย่า","จับแล้วสะบัดซ้ายขวาเร็ว ๆ"],
+["hold","✊","จับค้าง","กดค้างไว้นิ่ง ๆ เกิน 0.7 วินาที"],
+["head","😊","จับหัว","แตะ/กดที่ส่วนหัว ผม หน้า"],
+["belly","🫃","จับท้อง","แตะ/กดที่ส่วนตัว ลำตัว"],
+["drag","🤏","ดึง / ลาก","ลากตัวละครไปมา"],
+["idle","🧍","ยืนนิ่ง ๆ","ไม่มีใครแตะสักพัก"],
+["walk","🚶","เดินเล่น","เสียงก้าวเท้าตอนตัวละครเดิน"]];
+
+function T(c,t,a,b,d,ty,v){var o=c.createOscillator(),g=c.createGain();o.type=ty||"sine";o.frequency.setValueAtTime(a,t);o.frequency.exponentialRampToValueAtTime(b,t+d);g.gain.setValueAtTime(v||.5,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d)}
+function N(c,t,d,f,v,sw){var n=c.sampleRate*d|0,b=c.createBuffer(1,n,c.sampleRate),a=b.getChannelData(0);for(var i=0;i<n;i++)a[i]=Math.random()*2-1;var s=c.createBufferSource();s.buffer=b;var q=c.createBiquadFilter();q.type="bandpass";q.frequency.setValueAtTime(f,t);if(sw)q.frequency.exponentialRampToValueAtTime(sw,t+d);var g=c.createGain();g.gain.setValueAtTime(v||.5,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(q);q.connect(g);g.connect(c.destination);s.start(t)}
+var PR={
+tap:[["ปิ๊ง",.25,function(c){T(c,0,900,1500,.15)}],["ป๊อก",.2,function(c){T(c,0,320,110,.12,"triangle",.8)}],["บู๊ป",.2,function(c){T(c,0,480,760,.1,"square",.25)}]],
+shake:[["กรุ๊งกริ๊ง",.7,function(c){for(var i=0;i<7;i++)T(c,i*.08,1800+Math.random()*1800,1500,.1,"sine",.3)}],["ฟึ่บฟั่บ",.6,function(c){for(var i=0;i<4;i++)N(c,i*.13,.1,1800,.5)}]],
+hold:[["อืมม",.7,function(c){T(c,0,220,280,.6,"sine",.6)}],["หึ่ง",.7,function(c){T(c,0,140,150,.6,"sawtooth",.18)}]],
+head:[["ฮิๆ",.45,function(c){T(c,0,700,1100,.12);T(c,.17,900,1400,.14)}],["ปอก",.2,function(c){T(c,0,500,950,.12,"triangle",.7)}]],
+belly:[["จั๊กจี้",.6,function(c){for(var i=0;i<6;i++)T(c,i*.08,i%2?900:620,i%2?950:660,.07,"triangle",.5)}],["บ๊อง",.3,function(c){T(c,0,220,80,.2,"triangle",.9)}]],
+drag:[["ฟิ้ว",.45,function(c){N(c,0,.4,500,.6,2400)}],["วืด",.4,function(c){T(c,0,300,720,.35,"sawtooth",.15)}]],
+idle:[["หาว",.9,function(c){T(c,0,520,200,.8,"sine",.5)}],["ฮัมเพลง",.85,function(c){[440,523,659].forEach(function(f,i){T(c,i*.27,f,f*1.01,.25,"sine",.45)})}]],
+walk:[["ก๊อกแก๊ก",.12,function(c){N(c,0,.05,1400,.8);T(c,0,170,90,.06,"triangle",.6)}],["ตุบ",.15,function(c){T(c,0,130,50,.1,"sine",.9)}]]};
+function wav(b){var d=b.getChannelData(0),n=d.length,o=new DataView(new ArrayBuffer(44+n*2));function w(p,t){for(var i=0;i<t.length;i++)o.setUint8(p+i,t.charCodeAt(i))}w(0,"RIFF");o.setUint32(4,36+n*2,true);w(8,"WAVEfmt ");o.setUint32(16,16,true);o.setUint16(20,1,true);o.setUint16(22,1,true);o.setUint32(24,b.sampleRate,true);o.setUint32(28,b.sampleRate*2,true);o.setUint16(32,2,true);o.setUint16(34,16,true);w(36,"data");o.setUint32(40,n*2,true);for(var i=0;i<n;i++)o.setInt16(44+i*2,Math.max(-1,Math.min(1,d[i]))*32767,true);var u=new Uint8Array(o.buffer),s="";for(var i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return"data:audio/wav;base64,"+btoa(s)}
+function render(p){var OC=window.OfflineAudioContext||window.webkitOfflineAudioContext,c=new OC(1,44100*p[1]|0,44100);p[2](c);return c.startRendering().then(wav)}
+var DEF={idle:{gap:8},walk:{gap:0.5}};
+var raw="",CFG=null,fname="character",S={},t0=0,cur=null;
+var $=function(i){return document.getElementById(i)};
+function blobToURI(f){return new Promise(function(r){var x=new FileReader();x.onload=function(){r(x.result)};x.readAsDataURL(f)})}
+function slotsUI(){var h="";SLOTS.forEach(function(s){var k=s[0],d=S[k]||(S[k]={vol:1,src:[],names:[]});
+ if(DEF[k]&&d.gap==null)d.gap=DEF[k].gap;
+ h+='<div class="slot'+(d.src.length?' on':'')+'"><div class="hd"><div class="ic">'+s[1]+'</div><div class="sp"><b>'+s[2]+'</b><small>'+s[3]+'</small></div>'+
+ '<label class="b g">+ อัปโหลด<input type="file" accept="audio/*" multiple data-k="'+k+'"></label></div>'+
+ '<div class="row">เสียงสำเร็จรูป '+PR[k].map(function(p,n){return '<button class="g" data-s="'+k+':'+n+'">'+p[0]+'</button>'}).join("")+'</div>'+'<div class="chips">'+d.src.map(function(_,i){return '<span class="chip">'+esc(d.names[i]||'เสียง '+(i+1))+' <button class="g" data-p="'+k+':'+i+'">▶</button><button class="g" data-x="'+k+':'+i+'">✕</button></span>'}).join("")+'</div>'+
+ (d.src.length>1?'<div class="row">สุ่มเล่นทีละอัน ('+d.src.length+' เสียง)</div>':'')+
+ '<div class="row">ความดัง<input type="range" min="0" max="1" step=".05" value="'+d.vol+'" data-v="'+k+'">'+
+ (DEF[k]?(k=="idle"?'ทุก':'ทุก')+'<input type="number" min="'+(k=="walk"?.2:2)+'" step="'+(k=="walk"?.1:1)+'" value="'+d.gap+'" data-g="'+k+'">วิ':'')+'</div></div>'});
+ $("sl").innerHTML=h;count()}
+function esc(t){return String(t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function count(){var n=0;for(var k in S)n+=S[k].src.length;$("msg").textContent="รวมเสียง "+n+" ไฟล์";$("ex").disabled=!CFG}
+var SND='/*SND*/var SN=cfg.sounds||{},AU={},TL={},lastAct=performance.now(),wI=0,hT=0,rv=[],dn=0,x0=0,y0=0,t0=0,mv=0,lx=0,ld=0,reg=null,HC=[],walking=0;'+
+'function play(k,keep){var a=SN[k];if(!a||!a.src||!a.src.length)return;var o=new Audio(a.src[Math.floor(Math.random()*a.src.length)]);o.volume=a.vol==null?1:a.vol;AU[k]=o;try{o.play().catch(function(){})}catch(_){}}'+
+'function stopS(k){try{if(AU[k]){AU[k].pause();AU[k]=null}}catch(_){}}'+
+'function gate(k,ms){var n=performance.now();if(TL[k]&&n-TL[k]<ms)return 0;TL[k]=n;return 1}'+
+'function hit(x,y){for(var i=parts.length-1;i>=0;i--){var p=parts[i],e=els[i];if(!e)continue;var u=(x-p.ox*fit)/(fit*p.s),v=(y-p.oy*fit)/(fit*p.s);if(u<0||v<0||u>=p.w||v>=p.h)continue;var c=HC[i];if(!c){c=HC[i]=document.createElement("canvas");c.width=p.w/4|0;c.height=p.h/4|0;try{c.getContext("2d",{willReadFrequently:true}).drawImage(e,0,0,c.width,c.height)}catch(_){}}try{if(c.getContext("2d").getImageData(u/4|0,v/4|0,1,1).data[3]>40)return p}catch(_){}}return null}'+
+'function walk(on){clearInterval(wI);walking=!!on;if(on){var s=SN.walk,ms=((s&&s.gap)||.5)*1000;play("walk");wI=setInterval(function(){play("walk")},ms)}}'+
+'stage.addEventListener("pointerdown",function(e){if(opt.on&&!opt.on())return;var r=stage.getBoundingClientRect(),p=hit(e.clientX-r.left-g.x,e.clientY-r.top-g.y),n=p&&p.name||"";dn=1;x0=lx=e.clientX;y0=e.clientY;t0=performance.now();mv=0;ld=0;rv=[];lastAct=t0;'+
+'reg=/หัว|ผม|ตา|หน้า|head|hair|face/i.test(n)?"head":/ตัว|ท้อง|ลำตัว|body|belly/i.test(n)?"belly":null;if(reg)play(reg);'+
+'clearTimeout(hT);hT=setTimeout(function(){if(dn&&mv<10)play("hold")},700)});'+
+'stage.addEventListener("pointermove",function(e){if(!dn)return;var n=performance.now(),dx=e.clientX-lx;lastAct=n;mv+=Math.abs(dx)+Math.abs(e.clientY-y0);y0=e.clientY;'+
+'if(Math.abs(dx)>6){var s=dx>0?1:-1;if(ld&&s!==ld){rv=rv.filter(function(t){return n-t<800});rv.push(n);if(rv.length>=4&&gate("shake",1200)){stopS("drag");play("shake");rv=[];TL.drag=n+600}}ld=s;lx=e.clientX}'+
+'if(mv>14&&gate("drag",900))play("drag")});'+
+'function up(tap){if(!dn)return;dn=0;clearTimeout(hT);stopS("hold");stopS("drag");lastAct=performance.now();if(tap&&mv<8&&performance.now()-t0<450&&!reg)play("tap")}'+
+'stage.addEventListener("pointerup",function(){up(1)});stage.addEventListener("pointercancel",function(){up(0)});'+
+'setInterval(function(){var s=SN.idle;if(!s||!s.src||!s.src.length||dn||walking)return;var n=performance.now();if(n-lastAct>(s.gap||8)*1000){lastAct=n;play("idle")}},1000);'+
+'window.addEventListener("message",function(e){var d=e.data;if(d&&d.type==="char-sound"){if(d.slot==="walk")walk(d.on!==false);else play(d.slot)}});/*ENDSND*/';
+function build(){var c=JSON.parse(JSON.stringify(CFG)),sn={};
+ for(var k in S)if(S[k].src.length)sn[k]={vol:S[k].vol,src:S[k].src,gap:S[k].gap};
+ if(Object.keys(sn).length)c.sounds=sn;else delete c.sounds;
+ var i=raw.indexOf("var CFG="),j=raw.indexOf(";(function createRig");if(i<0||j<0)return null;
+ var rt=raw.slice(j),a=rt.indexOf("/*SND*/"),b=rt.indexOf("/*ENDSND*/");
+ if(a>=0&&b>a)rt=rt.slice(0,a)+rt.slice(b+9);
+ var m=rt.lastIndexOf("return{");if(m<0)return null;
+ rt=rt.slice(0,m)+SND+"return{play:play,walk:walk,"+rt.slice(m+7);
+ return raw.slice(0,i)+"var CFG="+JSON.stringify(c).replace(/</g,"\\u003c")+rt}
+function preview(){clearTimeout(t0);t0=setTimeout(function(){if(!CFG)return;var h=build();if(!h){$("msg").textContent="อ่านโครงไฟล์นี้ไม่ได้";return}$("fr").hidden=false;$("em").hidden=true;$("fr").srcdoc=h},350)}
+function loadRaw(t,name,keep){var i=t.indexOf("var CFG="),j=t.indexOf(";(function createRig");
+ if(i<0||j<0){CFG=null;$("nm").textContent="ไม่ใช่ไฟล์ตัวละครรูปแบบนี้";return}
+ var c;try{c=JSON.parse(t.slice(i+8,j))}catch(_){CFG=null;$("nm").textContent="อ่านข้อมูลตัวละครไม่ได้";return}
+ var same=keep&&CFG&&JSON.stringify(c.parts)===JSON.stringify(CFG.parts);
+ raw=t;CFG=c;fname=name;$("nm").textContent=name+" ("+c.parts.length+" ชิ้นส่วน)";
+ if(same){count();return}
+ S={};var o=c.sounds||{};for(var k in o)S[k]={vol:o[k].vol==null?1:o[k].vol,src:o[k].src||[],names:(o[k].src||[]).map(function(_,n){return"เสียงเดิม "+(n+1)}),gap:o[k].gap};
+ slotsUI();preview()}
+$("cf").onchange=function(e){var f=e.target.files[0];if(!f)return;var r=new FileReader();r.onload=function(){loadRaw(r.result,f.name.replace(/\.html?$/i,""))};r.readAsText(f)};
+addEventListener("message",function(e){if(e.source!==parent||parent===window)return;var d=e.data||{};if(d.type==="snd-char"&&typeof d.html==="string")loadRaw(d.html,d.name||"character",true)});
+if(parent!==window){$("bk").hidden=false;$("bk").onclick=function(){parent.postMessage({type:"snd-back"},"*")};parent.postMessage({type:"snd-ready"},"*")}
+$("sl").addEventListener("change",function(e){var t=e.target;if(t.dataset.k){var k=t.dataset.k,fs=[].slice.call(t.files);
+  Promise.all(fs.map(blobToURI)).then(function(u){u.forEach(function(x,n){S[k].src.push(x);S[k].names.push(fs[n].name)});slotsUI();preview()})}
+ else if(t.dataset.v){S[t.dataset.v].vol=+t.value;preview()}
+ else if(t.dataset.g){S[t.dataset.g].gap=+t.value;preview()}});
+$("sl").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;
+ if(b.dataset.p){var q=b.dataset.p.split(":");if(cur)cur.pause();cur=new Audio(S[q[0]].src[q[1]]);cur.volume=S[q[0]].vol;cur.play().catch(function(){})}
+ if(b.dataset.s){var q=b.dataset.s.split(":"),p=PR[q[0]][q[1]];render(p).then(function(u){S[q[0]].src.push(u);S[q[0]].names.push(p[0]);if(cur)cur.pause();cur=new Audio(u);cur.volume=S[q[0]].vol;cur.play().catch(function(){});slotsUI();preview()})}
+ if(b.dataset.x){var q=b.dataset.x.split(":");S[q[0]].src.splice(q[1],1);S[q[0]].names.splice(q[1],1);slotsUI();preview()}});
+$("ex").onclick=function(){var h=build();if(!h)return;var n=fname+"_sound.html",bl=new Blob([h],{type:"text/html"}),m=function(t){$("msg").textContent=t};
+ if(window.claude&&claude.use){claude.use("downloads").then(function(d){if(!d){m("ที่นี่บันทึกไฟล์ไม่ได้");return}d.save({filename:n,data:bl}).then(function(){m("ส่งออกแล้ว: "+n)}).catch(function(e){m(e&&e.code=="declined"?"ยกเลิกการบันทึก":"บันทึกไม่สำเร็จ")})});return}
+ var a=document.createElement("a");a.href=URL.createObjectURL(bl);a.download=n;document.body.appendChild(a);a.click();a.remove();m("ดาวน์โหลดแล้ว: "+n)};
+slotsUI();
+</script></body></html>

@@ -199,10 +199,14 @@ $('demo').onclick=function(){
   sel=parts[1].id;refresh();MSG.textContent='ลองกด ทดลองขยับ แล้วแตะหรือลากตัวละคร'};
 
 /* ส่งออก */
-$('exp').onclick=function(){
-  if(!parts.length){MSG.textContent='ยังไม่มีชิ้นส่วนให้ส่งออก';return}
+function getCharacterHTML(){
+  if(!parts.length)return null;
   var cfg={parts:parts.map(function(p){return{id:p.id,name:p.name,src:p.src,w:p.w,h:p.h,ox:p.ox,oy:p.oy,s:p.s,px:p.px,py:p.py,motion:p.motion,amp:p.amp,follow:p.follow,role:p.role||''}}),lines:LINES};
   var html='<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ตัวละคร</title><style>html,body{margin:0;height:100%;background:transparent;overflow:hidden}#s{position:fixed;inset:0}</style></head><body><div id="s"></div><script>var CFG='+JSON.stringify(cfg)+';('+createRig.toString()+')(document.getElementById("s"),CFG,{});<\/script></body></html>';
+  return html}
+$('exp').onclick=function(){
+  if(!parts.length){MSG.textContent='ยังไม่มีชิ้นส่วนให้ส่งออก';return}
+  var html=getCharacterHTML();
   var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));a.download='character.html';
   document.body.appendChild(a);a.click();a.remove();MSG.textContent='ดาวน์โหลด character.html แล้ว (รูปฝังอยู่ในไฟล์เดียว)'};
 
@@ -219,6 +223,6 @@ function getCharacterImage(){return new Promise(function(done){
     im.forEach(function(i,j){var p=parts[j];if(i)x.drawImage(i,p.ox*k,p.oy*k,p.w*p.s*k,p.h*p.s*k)});
     done(c.toDataURL('image/png'))})})}
 </script>
-<script src="fx-bridge.js" data-effects="item-effect-maker.html"></script>
+<script src="fx-bridge.js" data-effects="item-effect-maker.html" data-sound="sound-maker.html"></script>
 </body>
 </html>

@@ -1,187 +1,284 @@
 <!DOCTYPE html>
-<html lang="th"><head><meta charset="utf-8">
+<html lang="th">
+<head>
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>ตัวสร้างเอฟเฟกต์ตัวละคร</title>
-<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;700&display=swap" rel="stylesheet">
+<title>สตูดิโอเอฟเฟกต์แตะ</title>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#eceaf3;--pn:#fff;--ink:#2b2d4f;--mut:#6d6f93;--ac:#5b57e8;--ln:#d3d1e2;--k1:#fff;--k2:#e8e7f0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1d1e33;--pn:#2a2c4a;--ink:#eceaf3;--mut:#9a9cc0;--ac:#8f8cff;--ln:#44466e;--k1:#2f3152;--k2:#3a3c63}}
-:root[data-theme="dark"]{--bg:#1d1e33;--pn:#2a2c4a;--ink:#eceaf3;--mut:#9a9cc0;--ac:#8f8cff;--ln:#44466e;--k1:#2f3152;--k2:#3a3c63}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 "Prompt","Noto Sans Thai",system-ui,sans-serif}
-.w{max-width:520px;margin:auto;padding:12px;display:grid;gap:12px}
-h1{font-size:18px;margin:4px 0 0}h2{font-size:14px;margin:0 0 8px}
-.c{background:var(--pn);border:1px solid var(--ln);border-radius:16px;padding:12px}
-.stage{position:relative;width:100%;max-width:340px;margin:auto;aspect-ratio:3/4;overflow:hidden;border-radius:14px;border:2px solid var(--ln);touch-action:none;background:repeating-conic-gradient(var(--k1) 0 25%,var(--k2) 0 50%) 0 0/20px 20px}
-.stage>*{position:absolute}
-#chr{inset:0;width:100%;height:100%;object-fit:fill;z-index:50;pointer-events:none}
-#sil{inset:0;width:100%;height:100%;z-index:50;pointer-events:none}
-.it{max-width:none;height:auto;pointer-events:none;user-select:none}
-#bx{border:1.5px dashed var(--ac);z-index:300;pointer-events:none;display:none}
-#pv{width:18px;height:18px;margin:-9px 0 0 -9px;border:2px solid #e0405a;border-radius:50%;background:rgba(255,255,255,.6);z-index:301;pointer-events:none;display:none}
-.r{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
-.b{font:inherit;font-weight:500;border:1px solid var(--ln);background:var(--bg);color:var(--ink);border-radius:10px;padding:7px 11px;cursor:pointer}
-.b.p{background:var(--ac);color:#fff;border-color:var(--ac)}
-.b input{display:none}
-a.b{text-decoration:none}
-.tabs,.seg{display:flex;gap:8px}.tabs .b{flex:1;font-weight:700;padding:10px}.seg{margin:10px 0 0}.seg .b{flex:1}
-.on.b{background:var(--ac);color:#fff;border-color:var(--ac)}
-select,input[type=text],input[type=number],textarea{font:inherit;background:var(--bg);color:var(--ink);border:1px solid var(--ln);border-radius:10px;padding:6px 8px;min-width:0}
-select{width:100%}input[type=number]{width:54px}
-.card{display:flex;align-items:center;gap:8px;background:var(--bg);border:2px solid transparent;border-radius:12px;padding:5px 8px;margin-bottom:6px}
-.card.on{border-color:var(--ac)}.card img{width:36px;height:36px;object-fit:contain;border-radius:8px;background:var(--pn)}
-.card b{flex:1;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.card span button{border:0;background:var(--pn);color:var(--ink);border-radius:8px;width:30px;height:30px;margin-left:3px}
-.ctl{border-top:1px solid var(--ln);margin-top:10px;padding-top:8px}
-.strip{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
-.th{flex:none;width:58px;border:2px solid var(--ln);border-radius:10px;background:var(--bg);color:var(--ink);padding:3px;font:inherit;font-size:11px}
-.th.on{border-color:var(--ac)}.th img{width:100%;height:44px;object-fit:contain;display:block}
-.lb{display:flex;justify-content:space-between;margin-top:8px;color:var(--mut)}
-input[type=range]{width:100%;accent-color:var(--ac)}
-textarea{width:100%;box-sizing:border-box;height:80px;font:11px monospace}
-.m{color:var(--mut);font-size:12px}
-</style></head><body><div class="w">
-<h1>✨ ตัวสร้างเอฟเฟกต์ตัวละคร</h1>
-<div class="tabs"><button class="b" id="tc">🧍 สร้างตัวละคร</button><button class="b on" id="te">✨ สร้างเอฟเฟกต์</button></div>
+:root{--bg:#dff3fc;--bg2:#f6fcff;--ink:#0b3550;--mute:#4f7a94;--panel:rgba(255,255,255,.82);--line:rgba(11,53,80,.14);--acc:#0b7fb8;--accink:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#06121b;--bg2:#0d2535;--ink:#e3f4ff;--mute:#8fb6cc;--panel:rgba(10,28,41,.85);--line:rgba(227,244,255,.16);--acc:#5cc8f5;--accink:#04202f}}
+:root[data-theme="dark"]{--bg:#06121b;--bg2:#0d2535;--ink:#e3f4ff;--mute:#8fb6cc;--panel:rgba(10,28,41,.85);--line:rgba(227,244,255,.16);--acc:#5cc8f5;--accink:#04202f}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;font-family:'Prompt',system-ui,sans-serif;color:var(--ink);background:var(--bg);-webkit-tap-highlight-color:transparent;user-select:none}
+body{background:radial-gradient(120% 90% at 50% 0%,var(--bg2),var(--bg))}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+#hint{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 18px);text-align:center;font-size:15px;color:var(--mute);pointer-events:none;transition:opacity .4s}
+#sheet{position:fixed;left:0;right:0;bottom:0;max-width:560px;margin:0 auto;background:var(--panel);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-bottom:0;border-radius:20px 20px 0 0;padding:8px 16px calc(env(safe-area-inset-bottom,0px) + 12px);max-height:62vh;display:flex;flex-direction:column;transition:transform .3s}
+#sheet.closed{transform:translateY(calc(100% - 52px - env(safe-area-inset-bottom,0px)))}
+#grip{all:unset;cursor:pointer;display:flex;justify-content:space-between;align-items:center;height:44px;font-weight:600;font-size:15px}
+#grip i{font-style:normal;color:var(--mute);font-weight:400;font-size:13px}
+#body{overflow-y:auto;padding-bottom:6px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 12px}
+button.b,label.b{font:inherit;font-size:13.5px;padding:9px 13px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button.p,label.p{background:var(--acc);color:var(--accink);border-color:transparent;font-weight:500}
+button.b:active,label.b:active{transform:scale(.97)}
+.sl{display:grid;grid-template-columns:1fr auto;gap:2px 8px;margin-bottom:10px;font-size:13.5px}
+.sl output{color:var(--mute);font-variant-numeric:tabular-nums}
+.sl input{grid-column:1/3;width:100%;accent-color:var(--acc);height:26px;margin:0}
+h3{margin:14px 0 6px;font-size:13px;font-weight:500;color:var(--mute)}
+.thumb{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);object-fit:contain;background:repeating-conic-gradient(#8883 0 25%,transparent 0 50%) 0 0/12px 12px}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){#sheet{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<button id="back" class="b p" style="display:none;position:fixed;left:12px;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:5">← กลับ</button>
+<div id="hint">แตะที่ไหนก็ได้บนหน้าจอ</div>
 
-<div class="c" id="pc" hidden>
- <h2>ตัวละครของคุณ</h2>
- <p class="m" style="margin:0 0 8px">สร้างตัวละครในเครื่องมือสร้างตัวละคร แล้วอัปโหลดไฟล์ที่ส่งออก (character.html) ที่นี่ ตัวละครใช้เป็นแบบอย่างให้ลองจัดเอฟเฟกต์เท่านั้น ตอนส่งออกจะไม่รวมตัวละคร</p>
- <div class="r"><input type="text" id="cu" placeholder="ลิงก์หรือชื่อไฟล์เครื่องมือสร้างตัวละคร เช่น index.html" style="flex:1"><a class="b" id="co" target="_blank" rel="noopener" href="#">เปิด</a></div>
- <div class="r"><label class="b p">⬆ อัปโหลดไฟล์ตัวละคร<input type="file" accept="image/*,.json,.html,application/json,text/html" id="chf2"></label><span class="m" id="cm"></span></div>
-</div>
-
-<div id="pe" style="display:contents">
- <div class="c">
-  <div class="stage" id="stage">
-   <svg viewBox="0 0 300 400" id="sil"><g fill="var(--ln)" opacity=".8"><circle cx="150" cy="70" r="46"/><rect x="80" y="125" width="140" height="140" rx="30"/><rect x="95" y="255" width="46" height="130" rx="18"/><rect x="159" y="255" width="46" height="130" rx="18"/></g></svg>
-   <img id="chr" alt="" hidden><div id="bx"></div><div id="pv"></div>
+<section id="sheet" aria-label="ตั้งค่าเอฟเฟกต์">
+  <button id="grip" aria-expanded="true"><span>ตั้งค่าเอฟเฟกต์</span><i id="gripTxt">ย่อ</i></button>
+  <div id="body">
+    <h3>รูปที่ใช้</h3>
+    <div class="row" style="align-items:center">
+      <img id="thumb" class="thumb" alt="รูปตัวอย่าง">
+      <label class="b p">อัปโหลดรูป PNG พื้นหลังโปร่งใส<input id="file" type="file" accept="image/*" hidden></label>
+      <button class="b" id="resetImg">ใช้เศษน้ำแข็งเริ่มต้น</button>
+    </div>
+    <h3>รูปแบบสำเร็จรูป</h3>
+    <div class="row">
+      <button class="b" data-pre="boom">ระเบิด</button>
+      <button class="b" data-pre="mist">ฟุ้งช้า</button>
+      <button class="b" data-pre="up">พุ่งขึ้น</button>
+      <button class="b" data-pre="rain">ร่วงเป็นสาย</button>
+    </div>
+    <div id="sliders"></div>
+    <h3>เสียง</h3>
+    <div class="row"><button class="b" id="snd">เสียงเปิด</button></div>
+    <div id="sndSliders"></div>
+    <h3>อื่นๆ</h3>
+    <div class="row">
+      <button class="b" id="clear">ล้างหน้าจอ</button>
+      <button class="b" id="theme">สลับโหมดสว่าง/มืด</button>
+    </div>
+    <h3>ส่งออกไปใช้กับเว็บ</h3>
+    <div class="row">
+      <button class="b p" id="toSite" style="display:none">ส่งเอฟเฟกต์ไปที่เว็บ</button>
+      <button class="b" id="expJson">ดาวน์โหลดไฟล์เอฟเฟกต์ (.tapfx.json)</button>
+      <button class="b" id="expPlayer">ดาวน์โหลดตัวเล่น (tapfx-player.js)</button>
+      <button class="b" id="copyJson">คัดลอก JSON</button>
+      <label class="b">นำเข้าไฟล์ .tapfx.json<input id="imp" type="file" accept=".json,application/json" hidden></label>
+    </div>
+    <p id="msg" style="font-size:12.5px;color:var(--mute);margin:0 0 8px"></p>
   </div>
-  <div class="seg"><button class="b on" id="mE">แก้ไข</button><button class="b" id="mP">ทดลองขยับ</button></div>
-  <div class="r"><label class="b p">＋ เพิ่มรูป<input type="file" accept="image/*" multiple id="addl"></label>
-   <label class="b">🧍 ใส่รูปตัวละคร<input type="file" accept="image/*,.json,.html" id="chf"></label><button class="b" id="chx">ใช้ตัวอย่าง</button></div>
-  <p class="m" style="margin:8px 0 0">เลือกรูป PNG ที่ตัดพื้นหลังแล้วจากในเครื่องได้หลายไฟล์ แล้วลากบนภาพเพื่อย้ายชิ้นที่เลือก</p>
- </div>
- <div class="c" id="lp"></div>
- <div class="c"><h2>ตั้งค่าและส่งออก</h2>
-  <div class="r"><input type="text" id="nm" placeholder="ชื่อเอฟเฟกต์" style="flex:1"><select id="lpm" style="width:auto"><option value="loop">เฟรมวนซ้ำ</option><option value="pp">เฟรมไป-กลับ</option></select><label class="m"><input type="checkbox" id="tw"> เกลี่ยเฟรมให้ลื่น</label></div>
-  <textarea id="json" placeholder="กด “สร้าง JSON” เพื่อส่งออก หรือวาง JSON แล้วกด “โหลด” เพื่อแก้ต่อ" style="margin-top:8px"></textarea>
-  <div class="r"><button class="b p" id="ex">สร้าง JSON เฉพาะเอฟเฟกต์</button><button class="b" id="cp">คัดลอก</button><button class="b" id="dl">ดาวน์โหลด</button><button class="b" id="im">โหลด</button></div>
-  <p class="m" id="msg" style="margin:8px 0 0">ส่งออกเฉพาะเอฟเฟกต์ ตัวละครไม่ติดไปด้วย</p>
- </div>
-</div>
-</div>
+</section>
+
 <script>
-const $=s=>document.querySelector(s),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),esc=s=>String(s).replace(/[&<>"]/g,'');
-const D={x:30,y:25,w:40,rot:0,sx:1,px:50,py:50,op:1,fl:0,ms:120};
-const MO=[['none','ไม่ขยับ'],['flap','กระพือ (ปีก)'],['float','ลอยขึ้นลง'],['pulse','เต้นตุบ'],['spin','หมุนวน'],['sway','โยกซ้ายขวา'],['flick','วูบวาบ (สายฟ้า)']];
-const M={flap:(a,s,t)=>({mx:1-.45*a*(.5+.5*Math.sin(t*8*s)),mr:7*a*Math.sin(t*8*s)}),float:(a,s,t,h)=>({ty:h*.015*a*Math.sin(t*2*s)}),pulse:(a,s,t)=>({ms:1+.12*a*Math.sin(t*4*s)}),spin:(a,s,t)=>({mr:t*120*s}),sway:(a,s,t)=>({mr:10*a*Math.sin(t*2.5*s)}),flick:(a,s,t)=>({mo:Math.max(0,1-.7*a*Math.abs(Math.sin(t*17*s)*Math.sin(t*5.3*s)))})};
-let I={name:'',loop:'loop',tween:0,ar:0,layers:[]},L=-1,mode='edit',pivot=0,uid=0,drag=null;const t0=performance.now();
-const stage=$('#stage'),cur=()=>I.layers[L],fr=()=>{const l=cur();return l&&l.frames[Math.min(l.sel,l.frames.length-1)]},msg=t=>$('#msg').textContent=t;
-const rd=f=>new Promise(r=>{const x=new FileReader();x.onload=()=>r(x.result);x.readAsDataURL(f)});
-const img=s=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(i);i.src=s});
-async function shrink(src){const i=await img(src),k=Math.min(1,512/Math.max(i.width,i.height,1)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(i.width*k));c.height=Math.max(1,Math.round(i.height*k));c.getContext('2d').drawImage(i,0,0,c.width,c.height);return c.toDataURL('image/png')}
-const seq=n=>{const s=[...Array(n).keys()];return I.loop==='pp'&&n>2?s.concat(s.slice(1,-1).reverse()):s};
-const sl=(t,k,a,b,s,v,ly)=>`<label class="lb"><span>${t}</span><b>${v}</b></label><input type="range" ${ly?'data-lk':'data-k'}="${k}" min="${a}" max="${b}" step="${s}" value="${v}">`;
+// ===== เครื่องยนต์เอฟเฟกต์ (ใช้ร่วมกันทั้งสตูดิโอและเว็บปลายทาง) =====
+function makeTapFX(){
+ const rnd=(a,b)=>a+Math.random()*(b-a);
+ function engine(cv,P,sprites){
+  const ctx=cv.getContext('2d');
+  let W=0,H=0,parts=[],ac=null,soundOn=true,last=0,running=false;
+  function fit(){const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0)}
+  addEventListener('resize',fit);fit();
+  function ping(){
+   if(!soundOn||P.volume<=0)return;
+   try{
+    ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+    if(ac.state==='suspended')ac.resume();
+    const t=ac.currentTime,v=P.volume/100,pk=P.pitch/100,len=ac.sampleRate*.25;
+    const buf=ac.createBuffer(1,len,ac.sampleRate),d=buf.getChannelData(0);
+    for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3);
+    const n=ac.createBufferSource();n.buffer=buf;
+    const hp=ac.createBiquadFilter();hp.type='highpass';hp.frequency.value=2500*pk;
+    const g=ac.createGain();g.gain.setValueAtTime(.55*v,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);
+    n.connect(hp);hp.connect(g);g.connect(ac.destination);n.start(t);
+    for(let i=0;i<4;i++){
+     const o=ac.createOscillator(),og=ac.createGain(),st=t+i*.035+Math.random()*.02;
+     o.type='sine';o.frequency.value=(1800+Math.random()*2800)*pk;
+     og.gain.setValueAtTime(.001,st);og.gain.exponentialRampToValueAtTime(.16*v,st+.005);og.gain.exponentialRampToValueAtTime(.001,st+.35);
+     o.connect(og);og.connect(ac.destination);o.start(st);o.stop(st+.4);
+    }
+   }catch(e){}
+  }
+  function burst(x,y){
+   if(!sprites.length)return;
+   const rad=Math.PI/180;
+   for(let i=0;i<P.count;i++){
+    const a=(P.angle+rnd(-P.spread/2,P.spread/2))*rad,sp=P.speed*(1+rnd(-P.speedVar,P.speedVar)/100);
+    const sz=P.size*(1+rnd(-P.sizeVar,P.sizeVar)/100);
+    parts.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,r:rnd(0,6.28),vr:rnd(-1,1)*P.spin,t:0,life:P.life*rnd(.7,1.15),s:Math.max(4,sz),img:sprites[(Math.random()*sprites.length)|0]});
+   }
+   if(parts.length>1500)parts.splice(0,parts.length-1500);
+   ping();
+   if(!running){running=true;last=performance.now();requestAnimationFrame(frame)}
+  }
+  function frame(now){
+   const dt=Math.min(.04,(now-last)/1000);last=now;
+   ctx.clearRect(0,0,W,H);
+   const gl=P.glow/100,sh=P.shrink/100;
+   for(let i=parts.length-1;i>=0;i--){
+    const p=parts[i];p.t+=dt;
+    if(p.t>=p.life){parts.splice(i,1);continue}
+    const k=Math.exp(-P.drag*dt);
+    p.vx*=k;p.vy=p.vy*k+P.gravity*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.r+=p.vr*dt;
+    const u=p.t/p.life,f=u<.55?1:1-(u-.55)/.45,sc=p.s*(1-sh*(1-f));
+    const w=p.img.naturalWidth||p.img.width,h=p.img.naturalHeight||p.img.height,asp=h/w;
+    ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.r);ctx.globalAlpha=Math.max(0,f);
+    if(gl>0){ctx.shadowColor='rgba(120,215,255,'+gl+')';ctx.shadowBlur=gl*28}
+    ctx.drawImage(p.img,-sc/2,-sc*asp/2,sc,sc*asp);ctx.restore();
+   }
+   if(parts.length)requestAnimationFrame(frame);else{running=false;ctx.clearRect(0,0,W,H)}
+  }
+  return {burst,ping,clear(){parts=[]},setSound(b){soundOn=b}};
+ }
+ // ใช้บนเว็บปลายทาง: TapFX.mount(ข้อมูลจากไฟล์ .tapfx.json)
+ function mount(data,opt){
+  opt=opt||{};
+  const cv=document.createElement('canvas');
+  cv.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:2147483000';
+  document.body.appendChild(cv);
+  const P=Object.assign({},data.settings),sprites=[];
+  (data.images||[]).forEach(u=>{const im=new Image();im.onload=()=>sprites.push(im);im.src=u});
+  const eng=engine(cv,P,sprites);
+  eng.setSound(data.sound?data.sound.enabled!==false:true);
+  const target=opt.target||window;
+  const h=e=>eng.burst(e.clientX,e.clientY);
+  target.addEventListener('pointerdown',h,{passive:true});
+  eng.destroy=()=>{target.removeEventListener('pointerdown',h);cv.remove()};
+  eng.settings=P;
+  return eng;
+ }
+ return {engine,mount};
+}
+const FX=makeTapFX();
 
-function render(){stage.querySelectorAll('.it').forEach(e=>e.remove());I.layers.forEach(l=>{l.el=new Image();l.el.className='it';l.el.draggable=false;stage.appendChild(l.el)});panel()}
-function panel(){const l=cur(),f=fr();let h=I.layers.length?'<p class="m" style="margin:0 0 6px">บนสุด = อยู่หน้าสุด (ในกลุ่มหน้าหรือหลังตัวละครเดียวกัน)</p>':'<p class="m">ยังไม่มีชิ้นส่วน กด “＋ เพิ่มรูป” แล้วเลือกไฟล์ PNG ที่ตัดพื้นหลังไว้แล้วจากในเครื่อง (เลือกได้หลายไฟล์พร้อมกัน)</p>';
- for(let i=I.layers.length-1;i>=0;i--){const q=I.layers[i];h+=`<div class="card ${i===L?'on':''}" data-i="${i}"><img src="${q.frames[0].src}" alt=""><b>${esc(q.name)}${q.back?' (หลัง)':''}</b><span><button data-up="${i}">▲</button><button data-dn="${i}">▼</button><button data-del="${i}">✕</button></span></div>`}
- if(l&&f){h+=`<div class="ctl"><b>ชั้นที่เลือก: ${esc(l.name)}</b>
- <div class="r"><button class="b ${l.back?'':'p'}" data-back="0">หน้าตัวละคร</button><button class="b ${l.back?'p':''}" data-back="1">หลังตัวละคร</button></div>
- ${sl('ขนาด','w',5,200,1,Math.round(f.w))}${sl('หมุน (องศา)','rot',-180,180,1,Math.round(f.rot))}${sl('ยืดแนวนอน','sx',.1,1.5,.05,f.sx)}${sl('ความโปร่งใส','op',0,1,.05,f.op)}
- <label class="m" style="display:block;margin-top:8px"><input type="checkbox" data-k="fl" ${f.fl?'checked':''}> พลิกซ้าย-ขวา</label>
- <div class="lb"><span>จุดหมุน (วงกลมแดงบนภาพ)</span></div>
- <div class="r"><button class="b ${pivot?'p':''}" data-piv>${pivot?'แตะบนภาพเพื่อวางจุด':'ตั้งจุดหมุนด้วยการแตะ'}</button>${[['ซ้าย',5,50],['กลาง',50,50],['ขวา',95,50],['บน',50,5],['ล่าง',50,95]].map(a=>`<button class="b" data-pre="${a[1]},${a[2]}">${a[0]}</button>`).join('')}</div>
- <div class="lb"><span>การขยับอัตโนมัติ (ดูตอนกด ทดลองขยับ)</span></div>
- <select data-lk="motion">${MO.map(m=>`<option value="${m[0]}" ${l.motion===m[0]?'selected':''}>${m[1]}</option>`).join('')}</select>
- ${sl('ความแรง','amp',0,100,1,l.amp,1)}${sl('ความเร็ว','spd',10,150,1,l.spd,1)}
- <div class="lb"><span>เฟรมของชั้นนี้ (รูปหรือท่าที่เปลี่ยนวนต่อกัน)</span></div>
- <div class="strip">${l.frames.map((q,i)=>`<button class="th ${i===l.sel?'on':''}" data-f="${i}"><img src="${q.src}" alt="">${i+1}</button>`).join('')}</div>
- <div class="r"><button class="b" data-dupf>＋ ทำซ้ำท่า</button><label class="b">＋ รูปเป็นเฟรม<input type="file" accept="image/*" multiple data-addf></label><button class="b" data-delf>ลบเฟรม</button><button class="b" data-mvf="-1">◀</button><button class="b" data-mvf="1">▶</button></div>
- ${sl('เวลาของเฟรม (ms)','ms',30,2000,10,f.ms)}
- <div class="r"><span class="m">สไปรต์ชีต</span><input type="number" id="cols" value="4" min="1"><span class="m">คอลัมน์ ×</span><input type="number" id="rows" value="1" min="1"><span class="m">แถว</span><label class="b">ตัดภาพ<input type="file" accept="image/*" data-slf></label></div></div>`}
- $('#lp').innerHTML=h}
+// ===== สตูดิโอ =====
+const cv=document.getElementById('c');
+const DEF={count:22,size:42,sizeVar:60,speed:520,speedVar:50,spread:360,angle:-90,gravity:900,drag:1.4,life:1.1,spin:7,shrink:60,glow:40,volume:60,pitch:100};
+const P={...DEF};
+const sprites=[];
+const eng=FX.engine(cv,P,sprites);
+const SL=[
+ ['count','จำนวนชิ้นต่อการแตะ',1,120,1,''],['size','ขนาดชิ้น',8,160,1,' px'],['sizeVar','ความต่างของขนาด',0,100,1,'%'],
+ ['speed','ความเร็วพุ่ง',50,1400,10,''],['speedVar','ความต่างของความเร็ว',0,100,1,'%'],['spread','มุมการกระจาย',10,360,5,'°'],
+ ['angle','ทิศทางหลัก',-180,180,5,'°'],['gravity','แรงโน้มถ่วง',-600,2400,20,''],['drag','แรงต้านอากาศ',0,6,.1,''],
+ ['life','อายุของชิ้น',.3,4,.1,' วิ'],['spin','ความเร็วหมุน',0,25,.5,''],['shrink','หดเล็กลงตอนจาง',0,100,1,'%'],['glow','ประกายเรืองแสง',0,100,1,'%']
+];
+const SS=[['volume','ความดัง',0,100,1,'%'],['pitch','ระดับเสียง',40,220,1,'%']];
+const ctl={};
+function mk(list,host){
+ const el=document.getElementById(host);
+ list.forEach(([k,l,mn,mx,st,u])=>{
+  const d=document.createElement('div');d.className='sl';
+  d.innerHTML=`<label for="s_${k}">${l}</label><output></output><input id="s_${k}" type="range" min="${mn}" max="${mx}" step="${st}">`;
+  const i=d.querySelector('input'),o=d.querySelector('output');
+  const sync=()=>{o.textContent=P[k]+u;i.value=P[k]};
+  i.oninput=()=>{P[k]=+i.value;sync()};ctl[k]=sync;sync();el.appendChild(d);
+ });
+}
+mk(SL,'sliders');mk(SS,'sndSliders');
+const syncAll=()=>Object.values(ctl).forEach(f=>f());
+const PRE={boom:{},mist:{count:40,size:26,speed:160,speedVar:70,gravity:-40,drag:2.4,life:2.6,spin:2,glow:70},
+ up:{count:28,spread:70,angle:-90,speed:900,gravity:1500,drag:.6},rain:{count:16,spread:120,angle:90,speed:260,gravity:700,drag:.3,life:1.8,spin:3}};
+document.querySelectorAll('[data-pre]').forEach(b=>b.onclick=()=>{
+ const keep={volume:P.volume,pitch:P.pitch};Object.assign(P,DEF,PRE[b.dataset.pre],keep);syncAll();
+});
 
-function draw(){const now=(performance.now()-t0)/1000,H=stage.clientHeight;
- I.layers.forEach((l,i)=>{const el=l.el;if(!el)return;const F=l.frames,n=F.length;let f,g=null,p=0;
-  if(mode==='edit'||n<2)f=F[Math.min(l.sel,n-1)];else{const s=seq(n),tot=s.reduce((a,j)=>a+F[j].ms,0);let a=now*1000%tot,k=0;while(k<s.length-1&&a>=F[s[k]].ms){a-=F[s[k]].ms;k++}f=F[s[k]];if(I.tween){g=F[s[(k+1)%s.length]];p=a/f.ms}}
-  const V=k=>g?f[k]+(g[k]-f[k])*p:f[k],m=mode==='play'&&M[l.motion]?M[l.motion](l.amp/50,l.spd/50,now,H):{};
-  el.style.cssText=`left:${V('x')}%;top:${V('y')}%;width:${V('w')}%;opacity:${V('op')*(m.mo==null?1:m.mo)};transform-origin:${V('px')}% ${V('py')}%;transform:translateY(${m.ty||0}px) rotate(${V('rot')+(m.mr||0)}deg) scale(${(f.fl?-1:1)*V('sx')*(m.mx||1)*(m.ms||1)},${m.ms||1});z-index:${l.back?i:100+i}`;
-  if(el.getAttribute('src')!==f.src)el.src=f.src});
- const l=cur(),f=fr(),bx=$('#bx'),pv=$('#pv'),on=mode==='edit'&&l&&l.el&&f;
- if(!on){bx.style.display=pv.style.display='none';return}
- const e=l.el;bx.style.cssText=`display:block;left:${e.offsetLeft}px;top:${e.offsetTop}px;width:${e.offsetWidth}px;height:${e.offsetHeight}px`;
- pv.style.cssText=`display:block;left:${e.offsetLeft+e.offsetWidth*f.px/100}px;top:${e.offsetTop+e.offsetHeight*f.py/100}px`}
-(function lp(){requestAnimationFrame(lp);draw()})();
+function shard(seed){
+ const s=128,c=document.createElement('canvas');c.width=c.height=s;const g=c.getContext('2d');
+ const r=(a,b)=>a+Math.random()*(b-a),n=r(4,6)|0,pts=[];
+ for(let i=0;i<n;i++){const a=i/n*Math.PI*2+r(-.3,.3),d=(i%2?r(.25,.45):r(.8,1))*58;pts.push([64+Math.cos(a+seed)*d*.8,64+Math.sin(a+seed)*d*1.1])}
+ g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();
+ const gr=g.createLinearGradient(10,10,118,118);gr.addColorStop(0,'#fff');gr.addColorStop(.45,'#a9e4ff');gr.addColorStop(1,'#3fb0e8');
+ g.fillStyle=gr;g.fill();g.lineWidth=3;g.strokeStyle='rgba(255,255,255,.95)';g.stroke();
+ g.globalAlpha=.55;g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.moveTo(pts[0][0],pts[0][1]);g.lineTo(64,64);g.lineTo(pts[2][0],pts[2][1]);g.stroke();
+ return c;
+}
+const thumb=document.getElementById('thumb');
+function setSprites(list){sprites.length=0;list.forEach(x=>sprites.push(x));thumb.src=sprites[0].toDataURL('image/png')}
+function defaultSprites(){setSprites([0,1.3,2.6,3.9,5.2].map(shard))}
+defaultSprites();
+function toCanvas(im){ // ย่อรูปไม่เกิน 256px เพื่อให้ไฟล์ส่งออกไม่ใหญ่เกินไป
+ const m=256,sc=Math.min(1,m/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');
+ c.width=Math.max(1,Math.round(im.naturalWidth*sc));c.height=Math.max(1,Math.round(im.naturalHeight*sc));
+ c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c;
+}
+function loadImg(u){return new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src=u})}
+document.getElementById('file').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ const u=URL.createObjectURL(f);
+ try{setSprites([toCanvas(await loadImg(u))])}catch(x){say('เปิดรูปนี้ไม่ได้')}
+ e.target.value='';
+};
+document.getElementById('resetImg').onclick=defaultSprites;
 
-/* ลากย้าย / วางจุดหมุน */
-stage.addEventListener('pointerdown',e=>{if(mode!=='edit'||!fr())return;const r=stage.getBoundingClientRect();
- if(pivot){const el=cur().el,f=fr();f.px=clamp((e.clientX-r.left-el.offsetLeft)/(el.offsetWidth||1)*100,-50,150);f.py=clamp((e.clientY-r.top-el.offsetTop)/(el.offsetHeight||1)*100,-50,150);pivot=0;panel();return}
- drag={x:e.clientX,y:e.clientY};try{stage.setPointerCapture(e.pointerId)}catch(_){}});
-stage.addEventListener('pointermove',e=>{if(!drag)return;const f=fr(),r=stage.getBoundingClientRect();if(!f)return;f.x+=(e.clientX-drag.x)/r.width*100;f.y+=(e.clientY-drag.y)/r.height*100;drag={x:e.clientX,y:e.clientY}});
-stage.addEventListener('pointerup',()=>drag=null);stage.addEventListener('pointercancel',()=>drag=null);
-const setMode=m=>{mode=m;pivot=0;$('#mE').classList.toggle('on',m==='edit');$('#mP').classList.toggle('on',m==='play');panel()};
-$('#mE').onclick=()=>setMode('edit');$('#mP').onclick=()=>setMode('play');
+const sndBtn=document.getElementById('snd');let soundOn=true;
+sndBtn.onclick=()=>{soundOn=!soundOn;eng.setSound(soundOn);sndBtn.textContent=soundOn?'เสียงเปิด':'เสียงปิด';if(soundOn)eng.ping()};
 
-/* เพิ่มรูป = เพิ่มชั้นใหม่ */
-$('#addl').onchange=async e=>{for(const f of e.target.files)I.layers.push({id:++uid,name:f.name.replace(/\.[^.]+$/,'').slice(0,16)||'ชั้น',back:0,motion:'none',amp:50,spd:50,sel:0,frames:[{...D,src:await shrink(await rd(f))}]});e.target.value='';L=I.layers.length-1;render()};
+// ===== ส่งออก / นำเข้า =====
+const msg=document.getElementById('msg');
+function say(t){msg.textContent=t}
+function buildData(){
+ return {format:'tapfx',version:1,settings:{...P},sound:{enabled:soundOn},images:sprites.map(s=>s.toDataURL('image/png'))};
+}
+function save(name,text,type){
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;
+ document.body.appendChild(a);a.click();a.remove();
+}
+document.getElementById('expJson').onclick=()=>{save('effect.tapfx.json',JSON.stringify(buildData()),'application/json');say('ดาวน์โหลดแล้ว: effect.tapfx.json')};
+document.getElementById('expPlayer').onclick=()=>{
+ const code='/* TapFX player v1\n * ใช้งาน:\n *   <script src="tapfx-player.js"><\/script>\n *   <script>fetch("effect.tapfx.json").then(r=>r.json()).then(d=>TapFX.mount(d))<\/script>\n * TapFX.mount(data,{target:element}) -> คืนอ็อบเจ็กต์ที่มี burst(x,y), destroy()\n * รูปแบบไฟล์: {format,version,settings,sound:{enabled},images:[dataURL]}\n */\nwindow.TapFX=('+makeTapFX.toString()+')();\n';
+ save('tapfx-player.js',code,'text/javascript');say('ดาวน์โหลดแล้ว: tapfx-player.js');
+};
+document.getElementById('copyJson').onclick=()=>{
+ const t=JSON.stringify(buildData());
+ try{navigator.clipboard.writeText(t).then(()=>say('คัดลอก JSON แล้ว'),()=>say('คัดลอกไม่ได้ ลองดาวน์โหลดไฟล์แทน'))}catch(e){say('คัดลอกไม่ได้ ลองดาวน์โหลดไฟล์แทน')}
+};
+document.getElementById('imp').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ try{
+  const d=JSON.parse(await f.text());
+  if(d.format!=='tapfx')throw 0;
+  Object.assign(P,DEF,d.settings);syncAll();
+  const ims=await Promise.all((d.images||[]).map(loadImg));
+  if(ims.length)setSprites(ims.map(i=>{const c=document.createElement('canvas');c.width=i.naturalWidth;c.height=i.naturalHeight;c.getContext('2d').drawImage(i,0,0);return c}));
+  soundOn=!d.sound||d.sound.enabled!==false;eng.setSound(soundOn);sndBtn.textContent=soundOn?'เสียงเปิด':'เสียงปิด';
+  say('นำเข้าแล้ว');
+ }catch(x){say('ไฟล์นี้ไม่ใช่ไฟล์ .tapfx.json ที่ถูกต้อง')}
+ e.target.value='';
+};
 
-/* แผงควบคุมชั้นที่เลือก */
-$('#lp').addEventListener('input',e=>{const el=e.target,l=cur(),f=fr();if(!l||!f)return;
- if(el.dataset.lk!==undefined)l[el.dataset.lk]=el.type==='range'?+el.value:el.value;
- else if(el.dataset.k!==undefined)f[el.dataset.k]=el.type==='checkbox'?(el.checked?1:0):+el.value;
- if(el.type==='range')el.previousElementSibling.lastElementChild.textContent=el.value});
-$('#lp').addEventListener('click',e=>{const b=e.target.closest('button,.card');if(!b)return;const d=b.dataset,l=cur(),f=fr(),n=I.layers.length;
- if(b.classList.contains('card')){L=+d.i;pivot=0;return panel()}
- if(d.up!==undefined){const i=+d.up;if(i<n-1){[I.layers[i],I.layers[i+1]]=[I.layers[i+1],I.layers[i]];L=L===i?i+1:L===i+1?i:L}return render()}
- if(d.dn!==undefined){const i=+d.dn;if(i>0){[I.layers[i],I.layers[i-1]]=[I.layers[i-1],I.layers[i]];L=L===i?i-1:L===i-1?i:L}return render()}
- if(d.del!==undefined){I.layers.splice(+d.del,1);L=Math.min(L,I.layers.length-1);return render()}
- if(!l)return;
- if(d.back!==undefined){l.back=+d.back;return panel()}
- if('piv' in d){pivot=!pivot;return panel()}
- if(d.pre){[f.px,f.py]=d.pre.split(',').map(Number);return}
- if(d.f!==undefined){l.sel=+d.f;return panel()}
- if('dupf' in d){l.frames.splice(l.sel+1,0,{...f});l.sel++;return panel()}
- if('delf' in d){if(l.frames.length>1){l.frames.splice(l.sel,1);l.sel=Math.min(l.sel,l.frames.length-1)}return panel()}
- if(d.mvf!==undefined){const j=l.sel+ +d.mvf;if(j>=0&&j<l.frames.length){[l.frames[l.sel],l.frames[j]]=[l.frames[j],l.frames[l.sel]];l.sel=j}return panel()}});
-$('#lp').addEventListener('change',async e=>{const el=e.target,l=cur(),f=fr();if(el.type!=='file'||!l||!f||!el.files.length)return;
- if('addf' in el.dataset){for(const x of el.files)l.frames.push({...f,src:await shrink(await rd(x))});l.sel=l.frames.length-1}
- else if('slf' in el.dataset){const c=Math.max(1,+$('#cols').value|0),r=Math.max(1,+$('#rows').value|0),im=await img(await rd(el.files[0])),w=Math.floor(im.width/c),h=Math.floor(im.height/r);
-  for(let y=0;y<r;y++)for(let x=0;x<c;x++){const cv=document.createElement('canvas');cv.width=w;cv.height=h;cv.getContext('2d').drawImage(im,x*w,y*h,w,h,0,0,w,h);l.frames.push({...f,src:await shrink(cv.toDataURL())})}l.sel=l.frames.length-1}
- panel()});
+// ===== UI =====
+const hint=document.getElementById('hint');
+cv.addEventListener('pointerdown',e=>{eng.burst(e.clientX,e.clientY);hint.style.opacity=0;if(innerWidth<700)setSheet(false)});
+const sheet=document.getElementById('sheet'),grip=document.getElementById('grip');
+function setSheet(o){sheet.classList.toggle('closed',!o);grip.setAttribute('aria-expanded',o);document.getElementById('gripTxt').textContent=o?'ย่อ':'ขยาย'}
+grip.onclick=()=>setSheet(sheet.classList.contains('closed'));
+document.getElementById('clear').onclick=()=>eng.clear();
+document.getElementById('theme').onclick=()=>{
+ const r=document.documentElement,dark=getComputedStyle(r).getPropertyValue('--bg').trim()==='#06121b';
+ r.setAttribute('data-theme',dark?'light':'dark');
+};
 
-/* ตั้งค่า + ส่งออก/นำเข้า (ไม่รวมตัวละคร) */
-$('#nm').oninput=e=>I.name=e.target.value;$('#lpm').onchange=e=>I.loop=e.target.value;$('#tw').onchange=e=>I.tween=e.target.checked?1:0;
-const ser=()=>JSON.stringify(I,(k,v)=>['el','id','sel'].includes(k)?undefined:v);
-$('#ex').onclick=()=>{$('#json').value=ser();msg('สร้างแล้ว ส่งออกเฉพาะเอฟเฟกต์');if(EMB)parent.postMessage({type:'fx-export',effect:JSON.parse(ser())},'*')};
-$('#cp').onclick=async()=>{const j=$('#json');if(!j.value)j.value=ser();j.select();try{await navigator.clipboard.writeText(j.value);msg('คัดลอกแล้ว')}catch(_){try{document.execCommand('copy');msg('คัดลอกแล้ว')}catch(__){msg('แตะค้างที่ช่องแล้วเลือกคัดลอก')}}};
-$('#dl').onclick=()=>{try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ser()],{type:'application/json'}));a.download=(I.name||'effect')+'.json';document.body.appendChild(a);a.click();a.remove();msg('ดาวน์โหลดแล้ว (ถ้าไม่ขึ้น ใช้ปุ่มคัดลอกแทน)')}catch(_){msg('ดาวน์โหลดไม่ได้ ใช้ปุ่มคัดลอกแทน')}};
-$('#im').onclick=()=>{try{const o=JSON.parse($('#json').value);if(!Array.isArray(o.layers))throw 0;
- I={name:o.name||'',loop:o.loop||'loop',tween:o.tween?1:0,ar:o.ar||0,layers:o.layers.map(l=>({id:++uid,name:l.name||'ชั้น',back:l.back?1:0,motion:l.motion||'none',amp:l.amp??50,spd:l.spd??50,sel:0,frames:(l.frames||[]).map(f=>({...D,...f}))})).filter(l=>l.frames.length)};
- L=I.layers.length-1;$('#nm').value=I.name;$('#lpm').value=I.loop;$('#tw').checked=!!I.tween;render();msg('โหลดแล้ว')}catch(_){msg('JSON ไม่ถูกต้อง')}};
-
-/* ตัวละครแบบอย่าง: รับจากหน้าสร้างตัวละคร หรืออัปโหลด character.html / รูป */
-async function comp(pl,W,H){const k=Math.min(1,600/Math.max(W,H)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(W*k));c.height=Math.max(1,Math.round(H*k));const x=c.getContext('2d');for(const p of pl){const i=await img(p.src);try{x.drawImage(i,p.x*k,p.y*k,p.w*k,p.h*k)}catch(_){}}return c.toDataURL('image/png')}
-async function charFrom(f){if(/^image\//.test(f.type))return rd(f);const txt=await f.text();let d;try{d=JSON.parse(txt)}catch(_){}
- if(!d){const q=txt.match(/var CFG=([\s\S]*?);\(function createRig/);if(q)try{d={type:'engine',cfg:JSON.parse(q[1])}}catch(_){}}
- if(d){d=d.character||d;const P=(d.type==='engine'&&d.cfg&&d.cfg.parts)||(Array.isArray(d.parts)&&d.parts);
-  if(P)return comp(P.map(p=>({src:p.src,x:p.ox,y:p.oy,w:p.w*(p.s||1),h:p.h*(p.s||1)})),Math.max(...P.map(p=>p.w)),Math.max(...P.map(p=>p.h)))}
- const m=txt.match(/data:image\/[a-z+]+;base64,[A-Za-z0-9+\/=]+/);return m?m[0]:null}
-async function useChar(s){const i=await img(s);if(!i.width)return;$('#chr').src=s;$('#chr').hidden=false;$('#sil').style.display='none';stage.style.aspectRatio=i.width+'/'+i.height;I.ar=+(i.width/i.height).toFixed(4)}
-async function setChar(f){const m=$('#cm');m.textContent='กำลังอ่านไฟล์…';try{const s=await charFrom(f);if(!s)throw 0;await useChar(s);m.textContent='โหลดตัวละครแล้ว';tab('e')}catch(_){m.textContent='อ่านไฟล์นี้ไม่ได้ ลองใช้รูป PNG พื้นหลังโปร่งใส'}}
-const tab=v=>{$('#pc').hidden=v!=='c';$('#pe').style.display=v==='c'?'none':'contents';$('#tc').classList.toggle('on',v==='c');$('#te').classList.toggle('on',v!=='c')};
-$('#tc').onclick=()=>tab('c');$('#te').onclick=()=>tab('e');
-$('#chf').onchange=e=>{const f=e.target.files[0];if(f)setChar(f);e.target.value=''};
-$('#chf2').onchange=e=>{const f=e.target.files[0];if(f)setChar(f);e.target.value=''};
-$('#chx').onclick=()=>{$('#chr').hidden=true;$('#sil').style.display='';stage.style.aspectRatio='3/4';I.ar=0};
-const setU=u=>{$('#co').href=u&&!/^\s*javascript:/i.test(u)?u:'#'};
-$('#cu').oninput=e=>{const u=e.target.value.trim();setU(u);try{localStorage.setItem('cu',u)}catch(_){}};
-try{const u=localStorage.getItem('cu')||'';$('#cu').value=u;setU(u)}catch(_){}
-const EMB=window.parent!==window;
-if(EMB){/* ถูกดึงเข้ามาในหน้าสร้างตัวละคร: ปุ่มสร้างตัวละคร = กลับหน้าเดิม, รับตัวละครมาเป็นแบบอย่าง */
- $('#tc').onclick=()=>parent.postMessage({type:'fx-back'},'*');
- addEventListener('message',e=>{if(e.source!==parent)return;const d=e.data||{};if(d.type==='fx-char'&&/^(data:image\/|blob:)/.test(d.src||''))useChar(d.src)});
- parent.postMessage({type:'fx-ready'},'*')}
-render();
-</script></body></html>
+// ===== เชื่อมกับ fx-bridge.js (เมื่อเปิดใน iframe) =====
+const inFrame=window.parent!==window;
+if(inFrame){
+ document.getElementById('back').style.display='block';
+ document.getElementById('toSite').style.display='inline-block';
+ document.getElementById('hint').style.top='calc(env(safe-area-inset-top,0px) + 62px)';
+ document.getElementById('back').onclick=()=>parent.postMessage({type:'fx-back'},'*');
+ document.getElementById('toSite').onclick=()=>{parent.postMessage({type:'fx-export',effect:buildData()},'*');say('ส่งเอฟเฟกต์ไปที่เว็บแล้ว')};
+ addEventListener('message',async e=>{
+  const d=e.data||{};
+  if(d.type==='fx-char'&&d.src){
+   try{setSprites([toCanvas(await loadImg(d.src))]);say('ใช้รูปตัวละครจากหน้าก่อนแล้ว')}catch(x){}
+  }
+ });
+ parent.postMessage({type:'fx-ready'},'*');
+}
+</script>
+</body>
+</html>

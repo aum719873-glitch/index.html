@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>สตูดิโอเอฟเฟกต์แตะ</title>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#dff3fc;--bg2:#f6fcff;--ink:#0b3550;--mute:#4f7a94;--panel:rgba(255,255,255,.82);--line:rgba(11,53,80,.14);--acc:#0b7fb8;--accink:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#06121b;--bg2:#0d2535;--ink:#e3f4ff;--mute:#8fb6cc;--panel:rgba(10,28,41,.85);--line:rgba(227,244,255,.16);--acc:#5cc8f5;--accink:#04202f}}
+:root[data-theme="dark"]{--bg:#06121b;--bg2:#0d2535;--ink:#e3f4ff;--mute:#8fb6cc;--panel:rgba(10,28,41,.85);--line:rgba(227,244,255,.16);--acc:#5cc8f5;--accink:#04202f}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;font-family:'Prompt',system-ui,sans-serif;color:var(--ink);background:var(--bg);-webkit-tap-highlight-color:transparent;user-select:none}
+body{background:radial-gradient(120% 90% at 50% 0%,var(--bg2),var(--bg))}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+#hint{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 18px);text-align:center;font-size:15px;color:var(--mute);pointer-events:none;transition:opacity .4s}
+#sheet{position:fixed;left:0;right:0;bottom:0;max-width:560px;margin:0 auto;background:var(--panel);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-bottom:0;border-radius:20px 20px 0 0;padding:8px 16px calc(env(safe-area-inset-bottom,0px) + 12px);max-height:62vh;display:flex;flex-direction:column;transition:transform .3s}
+#sheet.closed{transform:translateY(calc(100% - 52px - env(safe-area-inset-bottom,0px)))}
+#grip{all:unset;cursor:pointer;display:flex;justify-content:space-between;align-items:center;height:44px;font-weight:600;font-size:15px}
+#grip i{font-style:normal;color:var(--mute);font-weight:400;font-size:13px}
+#body{overflow-y:auto;padding-bottom:6px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 12px}
+button.b,label.b{font:inherit;font-size:13.5px;padding:9px 13px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button.p,label.p{background:var(--acc);color:var(--accink);border-color:transparent;font-weight:500}
+button.b:active,label.b:active{transform:scale(.97)}
+.sl{display:grid;grid-template-columns:1fr auto;gap:2px 8px;margin-bottom:10px;font-size:13.5px}
+.sl output{color:var(--mute);font-variant-numeric:tabular-nums}
+.sl input{grid-column:1/3;width:100%;accent-color:var(--acc);height:26px;margin:0}
+h3{margin:14px 0 6px;font-size:13px;font-weight:500;color:var(--mute)}
+.thumb{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);object-fit:contain;background:repeating-conic-gradient(#8883 0 25%,transparent 0 50%) 0 0/12px 12px}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){#sheet{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hint">แตะที่ไหนก็ได้บนหน้าจอ</div>
+
+<section id="sheet" aria-label="ตั้งค่าเอฟเฟกต์">
+  <button id="grip" aria-expanded="true"><span>ตั้งค่าเอฟเฟกต์</span><i id="gripTxt">ย่อ</i></button>
+  <div id="body">
+    <h3>รูปที่ใช้</h3>
+    <div class="row" style="align-items:center">
+      <img id="thumb" class="thumb" alt="รูปตัวอย่าง">
+      <label class="b p">อัปโหลดรูป PNG พื้นหลังโปร่งใส<input id="file" type="file" accept="image/*" hidden></label>
+      <button class="b" id="resetImg">ใช้เศษน้ำแข็งเริ่มต้น</button>
+    </div>
+    <h3>รูปแบบสำเร็จรูป</h3>
+    <div class="row">
+      <button class="b" data-pre="boom">ระเบิด</button>
+      <button class="b" data-pre="mist">ฟุ้งช้า</button>
+      <button class="b" data-pre="up">พุ่งขึ้น</button>
+      <button class="b" data-pre="rain">ร่วงเป็นสาย</button>
+    </div>
+    <div id="sliders"></div>
+    <h3>เสียง</h3>
+    <div class="row"><button class="b" id="snd">เสียงเปิด</button></div>
+    <div id="sndSliders"></div>
+    <h3>อื่นๆ</h3>
+    <div class="row">
+      <button class="b" id="clear">ล้างหน้าจอ</button>
+      <button class="b" id="theme">สลับโหมดสว่าง/มืด</button>
+    </div>
+    <h3>ส่งออกไปใช้กับเว็บ</h3>
+    <div class="row">
+      <button class="b p" id="expJson">ดาวน์โหลดไฟล์เอฟเฟกต์ (.tapfx.json)</button>
+      <button class="b" id="expPlayer">ดาวน์โหลดตัวเล่น (tapfx-player.js)</button>
+      <button class="b" id="copyJson">คัดลอก JSON</button>
+      <label class="b">นำเข้าไฟล์ .tapfx.json<input id="imp" type="file" accept=".json,application/json" hidden></label>
+    </div>
+    <p id="msg" style="font-size:12.5px;color:var(--mute);margin:0 0 8px"></p>
+  </div>
+</section>
+
+<script>
+// ===== เครื่องยนต์เอฟเฟกต์ (ใช้ร่วมกันทั้งสตูดิโอและเว็บปลายทาง) =====
+function makeTapFX(){
+ const rnd=(a,b)=>a+Math.random()*(b-a);
+ function engine(cv,P,sprites){
+  const ctx=cv.getContext('2d');
+  let W=0,H=0,parts=[],ac=null,soundOn=true,last=0,running=false;
+  function fit(){const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0)}
+  addEventListener('resize',fit);fit();
+  function ping(){
+   if(!soundOn||P.volume<=0)return;
+   try{
+    ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+    if(ac.state==='suspended')ac.resume();
+    const t=ac.currentTime,v=P.volume/100,pk=P.pitch/100,len=ac.sampleRate*.25;
+    const buf=ac.createBuffer(1,len,ac.sampleRate),d=buf.getChannelData(0);
+    for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3);
+    const n=ac.createBufferSource();n.buffer=buf;
+    const hp=ac.createBiquadFilter();hp.type='highpass';hp.frequency.value=2500*pk;
+    const g=ac.createGain();g.gain.setValueAtTime(.55*v,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);
+    n.connect(hp);hp.connect(g);g.connect(ac.destination);n.start(t);
+    for(let i=0;i<4;i++){
+     const o=ac.createOscillator(),og=ac.createGain(),st=t+i*.035+Math.random()*.02;
+     o.type='sine';o.frequency.value=(1800+Math.random()*2800)*pk;
+     og.gain.setValueAtTime(.001,st);og.gain.exponentialRampToValueAtTime(.16*v,st+.005);og.gain.exponentialRampToValueAtTime(.001,st+.35);
+     o.connect(og);og.connect(ac.destination);o.start(st);o.stop(st+.4);
+    }
+   }catch(e){}
+  }
+  function burst(x,y){
+   if(!sprites.length)return;
+   const rad=Math.PI/180;
+   for(let i=0;i<P.count;i++){
+    const a=(P.angle+rnd(-P.spread/2,P.spread/2))*rad,sp=P.speed*(1+rnd(-P.speedVar,P.speedVar)/100);
+    const sz=P.size*(1+rnd(-P.sizeVar,P.sizeVar)/100);
+    parts.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,r:rnd(0,6.28),vr:rnd(-1,1)*P.spin,t:0,life:P.life*rnd(.7,1.15),s:Math.max(4,sz),img:sprites[(Math.random()*sprites.length)|0]});
+   }
+   if(parts.length>1500)parts.splice(0,parts.length-1500);
+   ping();
+   if(!running){running=true;last=performance.now();requestAnimationFrame(frame)}
+  }
+  function frame(now){
+   const dt=Math.min(.04,(now-last)/1000);last=now;
+   ctx.clearRect(0,0,W,H);
+   const gl=P.glow/100,sh=P.shrink/100;
+   for(let i=parts.length-1;i>=0;i--){
+    const p=parts[i];p.t+=dt;
+    if(p.t>=p.life){parts.splice(i,1);continue}
+    const k=Math.exp(-P.drag*dt);
+    p.vx*=k;p.vy=p.vy*k+P.gravity*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.r+=p.vr*dt;
+    const u=p.t/p.life,f=u<.55?1:1-(u-.55)/.45,sc=p.s*(1-sh*(1-f));
+    const w=p.img.naturalWidth||p.img.width,h=p.img.naturalHeight||p.img.height,asp=h/w;
+    ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.r);ctx.globalAlpha=Math.max(0,f);
+    if(gl>0){ctx.shadowColor='rgba(120,215,255,'+gl+')';ctx.shadowBlur=gl*28}
+    ctx.drawImage(p.img,-sc/2,-sc*asp/2,sc,sc*asp);ctx.restore();
+   }
+   if(parts.length)requestAnimationFrame(frame);else{running=false;ctx.clearRect(0,0,W,H)}
+  }
+  return {burst,ping,clear(){parts=[]},setSound(b){soundOn=b}};
+ }
+ // ใช้บนเว็บปลายทาง: TapFX.mount(ข้อมูลจากไฟล์ .tapfx.json)
+ function mount(data,opt){
+  opt=opt||{};
+  const cv=document.createElement('canvas');
+  cv.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:2147483000';
+  document.body.appendChild(cv);
+  const P=Object.assign({},data.settings),sprites=[];
+  (data.images||[]).forEach(u=>{const im=new Image();im.onload=()=>sprites.push(im);im.src=u});
+  const eng=engine(cv,P,sprites);
+  eng.setSound(data.sound?data.sound.enabled!==false:true);
+  const target=opt.target||window;
+  const h=e=>eng.burst(e.clientX,e.clientY);
+  target.addEventListener('pointerdown',h,{passive:true});
+  eng.destroy=()=>{target.removeEventListener('pointerdown',h);cv.remove()};
+  eng.settings=P;
+  return eng;
+ }
+ return {engine,mount};
+}
+const FX=makeTapFX();
+
+// ===== สตูดิโอ =====
+const cv=document.getElementById('c');
+const DEF={count:22,size:42,sizeVar:60,speed:520,speedVar:50,spread:360,angle:-90,gravity:900,drag:1.4,life:1.1,spin:7,shrink:60,glow:40,volume:60,pitch:100};
+const P={...DEF};
+const sprites=[];
+const eng=FX.engine(cv,P,sprites);
+const SL=[
+ ['count','จำนวนชิ้นต่อการแตะ',1,120,1,''],['size','ขนาดชิ้น',8,160,1,' px'],['sizeVar','ความต่างของขนาด',0,100,1,'%'],
+ ['speed','ความเร็วพุ่ง',50,1400,10,''],['speedVar','ความต่างของความเร็ว',0,100,1,'%'],['spread','มุมการกระจาย',10,360,5,'°'],
+ ['angle','ทิศทางหลัก',-180,180,5,'°'],['gravity','แรงโน้มถ่วง',-600,2400,20,''],['drag','แรงต้านอากาศ',0,6,.1,''],
+ ['life','อายุของชิ้น',.3,4,.1,' วิ'],['spin','ความเร็วหมุน',0,25,.5,''],['shrink','หดเล็กลงตอนจาง',0,100,1,'%'],['glow','ประกายเรืองแสง',0,100,1,'%']
+];
+const SS=[['volume','ความดัง',0,100,1,'%'],['pitch','ระดับเสียง',40,220,1,'%']];
+const ctl={};
+function mk(list,host){
+ const el=document.getElementById(host);
+ list.forEach(([k,l,mn,mx,st,u])=>{
+  const d=document.createElement('div');d.className='sl';
+  d.innerHTML=`<label for="s_${k}">${l}</label><output></output><input id="s_${k}" type="range" min="${mn}" max="${mx}" step="${st}">`;
+  const i=d.querySelector('input'),o=d.querySelector('output');
+  const sync=()=>{o.textContent=P[k]+u;i.value=P[k]};
+  i.oninput=()=>{P[k]=+i.value;sync()};ctl[k]=sync;sync();el.appendChild(d);
+ });
+}
+mk(SL,'sliders');mk(SS,'sndSliders');
+const syncAll=()=>Object.values(ctl).forEach(f=>f());
+const PRE={boom:{},mist:{count:40,size:26,speed:160,speedVar:70,gravity:-40,drag:2.4,life:2.6,spin:2,glow:70},
+ up:{count:28,spread:70,angle:-90,speed:900,gravity:1500,drag:.6},rain:{count:16,spread:120,angle:90,speed:260,gravity:700,drag:.3,life:1.8,spin:3}};
+document.querySelectorAll('[data-pre]').forEach(b=>b.onclick=()=>{
+ const keep={volume:P.volume,pitch:P.pitch};Object.assign(P,DEF,PRE[b.dataset.pre],keep);syncAll();
+});
+
+function shard(seed){
+ const s=128,c=document.createElement('canvas');c.width=c.height=s;const g=c.getContext('2d');
+ const r=(a,b)=>a+Math.random()*(b-a),n=r(4,6)|0,pts=[];
+ for(let i=0;i<n;i++){const a=i/n*Math.PI*2+r(-.3,.3),d=(i%2?r(.25,.45):r(.8,1))*58;pts.push([64+Math.cos(a+seed)*d*.8,64+Math.sin(a+seed)*d*1.1])}
+ g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();
+ const gr=g.createLinearGradient(10,10,118,118);gr.addColorStop(0,'#fff');gr.addColorStop(.45,'#a9e4ff');gr.addColorStop(1,'#3fb0e8');
+ g.fillStyle=gr;g.fill();g.lineWidth=3;g.strokeStyle='rgba(255,255,255,.95)';g.stroke();
+ g.globalAlpha=.55;g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.moveTo(pts[0][0],pts[0][1]);g.lineTo(64,64);g.lineTo(pts[2][0],pts[2][1]);g.stroke();
+ return c;
+}
+const thumb=document.getElementById('thumb');
+function setSprites(list){sprites.length=0;list.forEach(x=>sprites.push(x));thumb.src=sprites[0].toDataURL('image/png')}
+function defaultSprites(){setSprites([0,1.3,2.6,3.9,5.2].map(shard))}
+defaultSprites();
+function toCanvas(im){ // ย่อรูปไม่เกิน 256px เพื่อให้ไฟล์ส่งออกไม่ใหญ่เกินไป
+ const m=256,sc=Math.min(1,m/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');
+ c.width=Math.max(1,Math.round(im.naturalWidth*sc));c.height=Math.max(1,Math.round(im.naturalHeight*sc));
+ c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c;
+}
+function loadImg(u){return new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src=u})}
+document.getElementById('file').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ const u=URL.createObjectURL(f);
+ try{setSprites([toCanvas(await loadImg(u))])}catch(x){say('เปิดรูปนี้ไม่ได้')}
+ e.target.value='';
+};
+document.getElementById('resetImg').onclick=defaultSprites;
+
+const sndBtn=document.getElementById('snd');let soundOn=true;
+sndBtn.onclick=()=>{soundOn=!soundOn;eng.setSound(soundOn);sndBtn.textContent=soundOn?'เสียงเปิด':'เสียงปิด';if(soundOn)eng.ping()};
+
+// ===== ส่งออก / นำเข้า =====
+const msg=document.getElementById('msg');
+function say(t){msg.textContent=t}
+function buildData(){
+ return {format:'tapfx',version:1,settings:{...P},sound:{enabled:soundOn},images:sprites.map(s=>s.toDataURL('image/png'))};
+}
+function save(name,text,type){
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;
+ document.body.appendChild(a);a.click();a.remove();
+}
+document.getElementById('expJson').onclick=()=>{save('effect.tapfx.json',JSON.stringify(buildData()),'application/json');say('ดาวน์โหลดแล้ว: effect.tapfx.json')};
+document.getElementById('expPlayer').onclick=()=>{
+ const code='/* TapFX player v1\n * ใช้งาน:\n *   <script src="tapfx-player.js"><\/script>\n *   <script>fetch("effect.tapfx.json").then(r=>r.json()).then(d=>TapFX.mount(d))<\/script>\n * TapFX.mount(data,{target:element}) -> คืนอ็อบเจ็กต์ที่มี burst(x,y), destroy()\n * รูปแบบไฟล์: {format,version,settings,sound:{enabled},images:[dataURL]}\n */\nwindow.TapFX=('+makeTapFX.toString()+')();\n';
+ save('tapfx-player.js',code,'text/javascript');say('ดาวน์โหลดแล้ว: tapfx-player.js');
+};
+document.getElementById('copyJson').onclick=()=>{
+ const t=JSON.stringify(buildData());
+ try{navigator.clipboard.writeText(t).then(()=>say('คัดลอก JSON แล้ว'),()=>say('คัดลอกไม่ได้ ลองดาวน์โหลดไฟล์แทน'))}catch(e){say('คัดลอกไม่ได้ ลองดาวน์โหลดไฟล์แทน')}
+};
+document.getElementById('imp').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ try{
+  const d=JSON.parse(await f.text());
+  if(d.format!=='tapfx')throw 0;
+  Object.assign(P,DEF,d.settings);syncAll();
+  const ims=await Promise.all((d.images||[]).map(loadImg));
+  if(ims.length)setSprites(ims.map(i=>{const c=document.createElement('canvas');c.width=i.naturalWidth;c.height=i.naturalHeight;c.getContext('2d').drawImage(i,0,0);return c}));
+  soundOn=!d.sound||d.sound.enabled!==false;eng.setSound(soundOn);sndBtn.textContent=soundOn?'เสียงเปิด':'เสียงปิด';
+  say('นำเข้าแล้ว');
+ }catch(x){say('ไฟล์นี้ไม่ใช่ไฟล์ .tapfx.json ที่ถูกต้อง')}
+ e.target.value='';
+};
+
+// ===== UI =====
+const hint=document.getElementById('hint');
+cv.addEventListener('pointerdown',e=>{eng.burst(e.clientX,e.clientY);hint.style.opacity=0;if(innerWidth<700)setSheet(false)});
+const sheet=document.getElementById('sheet'),grip=document.getElementById('grip');
+function setSheet(o){sheet.classList.toggle('closed',!o);grip.setAttribute('aria-expanded',o);document.getElementById('gripTxt').textContent=o?'ย่อ':'ขยาย'}
+grip.onclick=()=>setSheet(sheet.classList.contains('closed'));
+document.getElementById('clear').onclick=()=>eng.clear();
+document.getElementById('theme').onclick=()=>{
+ const r=document.documentElement,dark=getComputedStyle(r).getPropertyValue('--bg').trim()==='#06121b';
+ r.setAttribute('data-theme',dark?'light':'dark');
+};
+</script>
+</body>
+</html>
